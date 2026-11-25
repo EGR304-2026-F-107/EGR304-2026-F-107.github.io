@@ -596,6 +596,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#team-connection-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      Team Connection Tables
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       Results
@@ -816,6 +825,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#team-connection-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      Team Connection Tables
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       Results
@@ -904,6 +922,174 @@
 <h2 id="images">Images</h2>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../image/Team107_Team_Block_Diagram.png" data-desc-position="bottom"><img alt="Team 107 block diagram" src="../image/Team107_Team_Block_Diagram.png"></a>
 <strong>Figure 1:</strong> Team block diagram (click the image to enlarge).</p>
+<h2 id="team-connection-tables">Team Connection Tables</h2>
+<p>The boards are joined in a daisy chain, Arm – Gripper – User. Each link is a 2 × 4 pin header on each board, joined pin for pin by eight female-to-female jumper wires.</p>
+<p>The Gripper board connects pins 1–8 of its Connector 1 straight through to its Connector 2. So every signal reaches every board, and "via Canyon" below means that the signal only passes through the Gripper board.</p>
+<p>The pin numbers match each member's schematic and the block diagram above:</p>
+<ul>
+<li><strong>Logic levels:</strong> all digital signals are 0 / 3.3 V, because every Curiosity Nano runs at 3.3 V.</li>
+<li><strong>Digital outputs:</strong> each has a 330 Ω series resistor.</li>
+<li><strong>Digital inputs:</strong> each has a 10 kΩ pull-down, so an unplugged wire reads 0.</li>
+</ul>
+<p><strong>Table 1:</strong> Connector between Yixiang (Arm Motion Control, J3) and Canyon (Gripper &amp; Object Handling, Connector 1)</p>
+<table>
+<thead>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>From</th>
+<th>To</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>SAFE_OK</td>
+<td>Dunyue (RD0), via Canyon</td>
+<td>Yixiang (RD0)</td>
+<td>0 V / 3.3 V Digital</td>
+<td>1 = safe to run, 0 = stop all motion (E-stop, fault or unplugged wire)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>RUN_REQ</td>
+<td>Dunyue (RD1), via Canyon</td>
+<td>Yixiang (RD1)</td>
+<td>0 V / 3.3 V Digital</td>
+<td>1 = start / continue the cycle, 0 = pause after the current move</td>
+</tr>
+<tr>
+<td>3</td>
+<td>GRIP_CMD</td>
+<td>Yixiang (RD2)</td>
+<td>Canyon (RD2)</td>
+<td>0 V / 3.3 V Digital</td>
+<td>1 = close the gripper, 0 = open it</td>
+</tr>
+<tr>
+<td>4</td>
+<td>OBJ_HELD</td>
+<td>Canyon (RD3)</td>
+<td>Yixiang (RD3)</td>
+<td>0 V / 3.3 V Digital</td>
+<td>1 = object held (grip force at or above the threshold)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ARM_IN_POS</td>
+<td>Yixiang (RD4)</td>
+<td>Canyon (RD4)</td>
+<td>0 V / 3.3 V Digital</td>
+<td>1 = arm is at its pick or place position, 0 = arm is moving</td>
+</tr>
+<tr>
+<td>6</td>
+<td>SPEED_SET</td>
+<td>Dunyue (RA2, DAC1), via Canyon</td>
+<td>Yixiang (RA1, ANA1)</td>
+<td>0–3.3 V Analog</td>
+<td>Arm speed request; higher voltage = higher PWM duty</td>
+</tr>
+<tr>
+<td>7</td>
+<td>GRIP_FORCE</td>
+<td>Canyon (RA2, DAC1)</td>
+<td>-</td>
+<td>-</td>
+<td>not used on the Arm board (J3 pin 7 is not connected); passes on to Dunyue in Table 2</td>
+</tr>
+<tr>
+<td>8</td>
+<td>GND</td>
+<td>Ground</td>
+<td>Ground</td>
+<td>Ground</td>
+<td>Ground</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 2:</strong> Connector between Canyon (Gripper &amp; Object Handling, Connector 2) and Dunyue (User Controls &amp; Safety)</p>
+<table>
+<thead>
+<tr>
+<th>Pin</th>
+<th>Signal</th>
+<th>From</th>
+<th>To</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>SAFE_OK</td>
+<td>Dunyue (RD0)</td>
+<td>Canyon (RD0); Yixiang (RD0) via Canyon</td>
+<td>0 V / 3.3 V Digital</td>
+<td>1 = safe to run, 0 = stop all motion</td>
+</tr>
+<tr>
+<td>2</td>
+<td>RUN_REQ</td>
+<td>Dunyue (RD1)</td>
+<td>Yixiang (RD1) via Canyon</td>
+<td>0 V / 3.3 V Digital</td>
+<td>Start / pause request (Canyon's RD1 is not used)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>GRIP_CMD</td>
+<td>Yixiang (RD2), via Canyon</td>
+<td>-</td>
+<td>-</td>
+<td>not used on the User board (Dunyue's RD2 is an unused input)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>OBJ_HELD</td>
+<td>Canyon (RD3)</td>
+<td>Dunyue (RD3)</td>
+<td>0 V / 3.3 V Digital</td>
+<td>Object held; used for the cycle counter and status LEDs</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ARM_IN_POS</td>
+<td>Yixiang (RD4), via Canyon</td>
+<td>Dunyue (RD4)</td>
+<td>0 V / 3.3 V Digital</td>
+<td>Arm in position; used for the cycle counter</td>
+</tr>
+<tr>
+<td>6</td>
+<td>SPEED_SET</td>
+<td>Dunyue (RA2, DAC1)</td>
+<td>Yixiang (RA1, ANA1) via Canyon</td>
+<td>0–3.3 V Analog</td>
+<td>Speed knob value (Canyon's RA1 is not used)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>GRIP_FORCE</td>
+<td>Canyon (RA2, DAC1)</td>
+<td>Dunyue (RA1, ANA1)</td>
+<td>0–3.3 V Analog</td>
+<td>Measured grip force; higher voltage = more force</td>
+</tr>
+<tr>
+<td>8</td>
+<td>GND</td>
+<td>Ground</td>
+<td>Ground</td>
+<td>Ground</td>
+<td>Ground</td>
+</tr>
+</tbody>
+</table>
+<p>The meaning and timing of each signal are on the <a href="../09-Message%20Structure/">Message Structure</a> page.</p>
 <h2 id="results">Results</h2>
 <ol>
 <li><strong>Interconnections are kept to a minimum.</strong> The system is divided by physical ownership. Every sensor and actuator is wired only to the microcontroller on its own board, so no raw sensor or motor signal crosses the team link. Only high-level status and command signals are shared between boards: five digital, two analog and ground. This fits the whole team on one 8-pin connector, with one wire per signal.<br></li>
