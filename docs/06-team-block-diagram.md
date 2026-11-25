@@ -19,6 +19,46 @@ title: Team Block Diagram
 ![Team 107 block diagram](image/Team107_Team_Block_Diagram.png)
 **Figure 1:** Team block diagram (click the image to enlarge).
 
+## Team Connection Tables
+
+The boards are joined in a daisy chain, Arm – Gripper – User. Each link is a 2 × 4 pin header on each board, joined pin for pin by eight female-to-female jumper wires.
+
+The Gripper board connects pins 1–8 of its Connector 1 straight through to its Connector 2. So every signal reaches every board, and "via Canyon" below means that the signal only passes through the Gripper board.
+
+The pin numbers match each member's schematic and the block diagram above:
+
+* **Logic levels:** all digital signals are 0 / 3.3 V, because every Curiosity Nano runs at 3.3 V.
+* **Digital outputs:** each has a 330 Ω series resistor.
+* **Digital inputs:** each has a 10 kΩ pull-down, so an unplugged wire reads 0.
+
+**Table 1:** Connector between Yixiang (Arm Motion Control, J3) and Canyon (Gripper & Object Handling, Connector 1)
+
+| Pin | Signal | From | To | Type | Description |
+|---|---|---|---|---|---|
+| 1 | SAFE_OK | Dunyue (RD0), via Canyon | Yixiang (RD0) | 0 V / 3.3 V Digital | 1 = safe to run, 0 = stop all motion (E-stop, fault or unplugged wire) |
+| 2 | RUN_REQ | Dunyue (RD1), via Canyon | Yixiang (RD1) | 0 V / 3.3 V Digital | 1 = start / continue the cycle, 0 = pause after the current move |
+| 3 | GRIP_CMD | Yixiang (RD2) | Canyon (RD2) | 0 V / 3.3 V Digital | 1 = close the gripper, 0 = open it |
+| 4 | OBJ_HELD | Canyon (RD3) | Yixiang (RD3) | 0 V / 3.3 V Digital | 1 = object held (grip force at or above the threshold) |
+| 5 | ARM_IN_POS | Yixiang (RD4) | Canyon (RD4) | 0 V / 3.3 V Digital | 1 = arm is at its pick or place position, 0 = arm is moving |
+| 6 | SPEED_SET | Dunyue (RA2, DAC1), via Canyon | Yixiang (RA1, ANA1) | 0–3.3 V Analog | Arm speed request; higher voltage = higher PWM duty |
+| 7 | GRIP_FORCE | Canyon (RA2, DAC1) | - | - | not used on the Arm board (J3 pin 7 is not connected); passes on to Dunyue in Table 2 |
+| 8 | GND | Ground | Ground | Ground | Ground |
+
+**Table 2:** Connector between Canyon (Gripper & Object Handling, Connector 2) and Dunyue (User Controls & Safety)
+
+| Pin | Signal | From | To | Type | Description |
+|---|---|---|---|---|---|
+| 1 | SAFE_OK | Dunyue (RD0) | Canyon (RD0); Yixiang (RD0) via Canyon | 0 V / 3.3 V Digital | 1 = safe to run, 0 = stop all motion |
+| 2 | RUN_REQ | Dunyue (RD1) | Yixiang (RD1) via Canyon | 0 V / 3.3 V Digital | Start / pause request (Canyon's RD1 is not used) |
+| 3 | GRIP_CMD | Yixiang (RD2), via Canyon | - | - | not used on the User board (Dunyue's RD2 is an unused input) |
+| 4 | OBJ_HELD | Canyon (RD3) | Dunyue (RD3) | 0 V / 3.3 V Digital | Object held; used for the cycle counter and status LEDs |
+| 5 | ARM_IN_POS | Yixiang (RD4), via Canyon | Dunyue (RD4) | 0 V / 3.3 V Digital | Arm in position; used for the cycle counter |
+| 6 | SPEED_SET | Dunyue (RA2, DAC1) | Yixiang (RA1, ANA1) via Canyon | 0–3.3 V Analog | Speed knob value (Canyon's RA1 is not used) |
+| 7 | GRIP_FORCE | Canyon (RA2, DAC1) | Dunyue (RA1, ANA1) | 0–3.3 V Analog | Measured grip force; higher voltage = more force |
+| 8 | GND | Ground | Ground | Ground | Ground |
+
+The meaning and timing of each signal are on the [Message Structure](09-Message%20Structure.md) page.
+
 ## Results
 1. **Interconnections are kept to a minimum.** The system is divided by physical ownership. Every sensor and actuator is wired only to the microcontroller on its own board, so no raw sensor or motor signal crosses the team link. Only high-level status and command signals are shared between boards: five digital, two analog and ground. This fits the whole team on one 8-pin connector, with one wire per signal.<br>
 2. **Every teammate meets the minimum project requirements.** Each board has its own microcontroller, at least one 2 × 4 team-link header, and at least one sensor or actuator, and each board uses different peripherals:
