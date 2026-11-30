@@ -233,14 +233,35 @@ All eight team interface pins have passed independent bench testing. The servo c
 
 ### Subsystem 3: User Controls & Safety (Dunyue Yang)
 
-| Function | Peripheral / pin | Firmware behavior |
+The User Controls & Safety board provides user commands,
+safety monitoring, speed adjustment, and system feedback.
+
+| Function | PIC Pin | Firmware Behavior |
 |---|---|---|
-| Emergency stop | RB0 input (normally closed contact) | Opening the switch sets SAFE_OK = 0 immediately |
-| Start / Pause | RB1 input | Debounced; toggles RUN_REQ |
-| Speed knob | ADC on RA0 (10 kΩ potentiometer) | Filtered and sent to the Arm board as SPEED_SET from DAC1 on RA2 |
-| Status | RB2 green LED, RB3 red LED, buzzer through ULN2003A on RC4 (PWM) | Green: running / idle; red + buzzer: stop or fault |
-| Link outputs | RD0 SAFE_OK, RD1 RUN_REQ, RA2 SPEED_SET | SAFE_OK is driven high only while the E-stop is released and no fault is present |
-| Link inputs | RD3 OBJ_HELD, RD4 ARM_IN_POS, RA1 GRIP_FORCE (ADC) | Used for the cycle counter and the status display |
+| Emergency Stop | RB0 | Disables SAFE_OK and RUN_REQ |
+| Start/Pause | RB1 | Toggles the operating request |
+| Speed Knob | RA0 | Reads the speed request using ADC |
+| Speed Command | RA2 | Generates the analog speed reference |
+| SAFE_OK | RD0 | Sends safety permission |
+| RUN_REQ | RD1 | Sends the operating request |
+| GRIP_CMD | RD2 | Monitors the gripper command |
+| OBJ_HELD | RD3 | Receives object detection feedback |
+| ARM_IN_POS | RD4 | Receives arm position feedback |
+| GRIP_FORCE | RA1 | Reads analog grip force feedback |
+| Green LED | RB2 | Operating status |
+| Red LED | RB3 | Emergency stop indication |
+| Buzzer | RC4 | PWM-based audible warning |
+| UART | RF0/RF1 | PuTTY diagnostic monitoring |
+
+The Revision B firmware uses a latched Start/Pause
+command with button debouncing and safe restart logic.
+
+UART monitoring has been successfully demonstrated.
+
+Buzzer operation and full team integration remain
+under verification.
+
+[User Controls & Safety Firmware](https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/08-Microcontroller-Code/)
 
 
 ## Communication Interface
