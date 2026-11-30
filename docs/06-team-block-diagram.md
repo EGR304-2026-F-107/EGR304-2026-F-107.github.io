@@ -26,7 +26,10 @@ Individual testing of the Gripper board has successfully verified the force sens
 
 ## Images
 
-[![Updated Team Block Diagram](images/Team107_Updated_Block_Diagram.png)](images/Team107_Updated_Block_Diagram.png)
+[![Updated Team Block Diagram](image/Team107_Updated_Block_Diagram.png)](image/Team107_Updated_Block_Diagram.png)
+
+**Figure 1:** Updated Team 107 block diagram showing the single-connector gripper subsystem and proposed shared eight-pin team interface.
+
 
 **Figure 1:** Updated Team 107 block diagram showing the single-connector gripper subsystem and proposed shared eight-pin team interface.
 
@@ -167,10 +170,9 @@ The block diagram and connection tables will be updated as necessary following i
 
 ## Resources
 
-- [Updated Team Block Diagram (PNG)](images/Team107_Updated_Block_Diagram.png)
-- [Editable Draw.io File](images/Team107_Updated_Block_Diagram.drawio)
-- [Complete Block Diagram ZIP Package](images/Team107_Updated_Block_Diagram.zip)
-
+- [Updated Team Block Diagram (PNG)](image/Team107_Updated_Block_Diagram.png)
+- [Editable Draw.io File](image/Team107_Updated_Block_Diagram.drawio)
+- [Complete Block Diagram ZIP Package](image/Team107_Updated_Block_Diagram.zip)
 
 
 
