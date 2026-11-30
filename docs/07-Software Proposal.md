@@ -199,11 +199,13 @@ Each subsystem is responsible for its own sensors, actuators and local control. 
 
 | Function | Peripheral / pin | Firmware behavior |
 |---|---|---|
-| Joint motor forward / reverse | PWM1_16BIT outputs on RC4 / RC5 → FAN8100N | Only one output is non-zero at a time. Duty cycle is scaled from SPEED_SET. Both outputs are 0 % in STOP. |
-| Speed request | ADCC on RA1 (SPEED_SET) | Read every move; averaged over several samples |
-| Link inputs | RD0 SAFE_OK, RD1 RUN_REQ, RD3 OBJ_HELD | 10 kΩ pull-downs on the board, so a missing wire reads 0 |
-| Link outputs | RD2 GRIP_CMD, RD4 ARM_IN_POS | Driven by the state machine |
-| Debug | RE0 LED, RE1 button (weak pull-up), UART1 to PC | Button steps one move at a time in test mode; the LED shows the current state |
+| Joint motor forward / reverse | PWM1_16BIT outputs on RC4 / RC5 (1 kHz) → FAN8100N | Only one output is non-zero at a time. Both outputs are off for 250 ms before a direction change, and both are 0 % in STOP. |
+| Speed request | ADCC on RA1 (SPEED_SET) | Averaged over 8 samples and read at the start of each cycle: 0 V gives 35 % duty and 3.3 V gives 100 % |
+| Link inputs | RD0 SAFE_OK, RD1 RUN_REQ, RD3 OBJ_HELD | 10 kΩ pull-downs on the board, so a missing wire reads 0. SAFE_OK = 0 stops the motor within 1 ms; a restart needs a new Start (RUN_REQ 0 → 1) |
+| Link outputs | RD2 GRIP_CMD, RD4 ARM_IN_POS | Driven by the state machine: ARM_IN_POS = 1 at the pick and place positions, GRIP_CMD = 1 from pick until place |
+| Debug | RE0 LED (DS2), RE1 button (SW1, weak pull-up); no UART | TEST mode: each press flips the motor direction, and a long press switches to a link read/write test. APP mode: the LED shows the state, and a press stands in for OBJ_HELD if the force sensor does not trigger |
+
+**Status:** the Arm board hardware passed its individual verification. Firmware 1.2 is on the [Arm Microcontroller Code page](https://crackoxide.github.io/CrackOxide_EGR304_Fall26.github.io/07-Microcontroller-Code/Microcontroller-Code/). The team handshake still has to be tested with the other two boards.
 
 ### Subsystem 2: Gripper & Object Handling (Canyon Miller)
 

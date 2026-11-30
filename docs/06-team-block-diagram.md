@@ -31,9 +31,6 @@ Individual testing of the Gripper board has successfully verified the force sens
 **Figure 1:** Updated Team 107 block diagram showing the single-connector gripper subsystem and proposed shared eight-pin team interface.
 
 
-**Figure 1:** Updated Team 107 block diagram showing the single-connector gripper subsystem and proposed shared eight-pin team interface.
-
-
 ## Team Connection Tables
 
 The updated system uses a proposed shared eight-pin wiring harness to connect the Arm Motion Control, Gripper & Object Handling, and User Controls & Safety subsystems.
