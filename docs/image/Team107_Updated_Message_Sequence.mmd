@@ -1,0 +1,29 @@
+sequenceDiagram
+    participant U as User Controls & Safety
+    participant A as Arm Motion Control
+    participant G as Gripper & Object Handling
+    Note over U,G: Proposed shared harness; verify 3.3 V / 5 V compatibility before connection
+    U->>A: SAFE_OK = 1 (pin 1)
+    U->>G: SAFE_OK = 1 (pin 1)
+    U->>A: SPEED_SET (pin 6, nominal 0–3.3 V)
+    U->>G: SPEED_SET (pin 6)
+    U->>A: RUN_REQ = 1 (pin 2)
+    U->>G: RUN_REQ = 1 (pin 2)
+    Note over A: Move to PICK
+    A->>G: ARM_IN_POS = 1; GRIP_CMD = 1
+    A->>U: ARM_IN_POS = 1 (pin 5)
+    Note over G: Close; average 16 ADC samples; threshold ≥ 1500
+    G->>A: OBJ_HELD = 1 (pin 4)
+    G->>U: OBJ_HELD = 1 (pin 4)
+    G->>U: GRIP_FORCE (pin 7, continuous hardware voltage 0–3.2 V)
+    A->>G: ARM_IN_POS = 0; hold grip while carrying
+    A->>U: ARM_IN_POS = 0 (pin 5)
+    Note over A: Move to PLACE
+    A->>G: ARM_IN_POS = 1; GRIP_CMD = 0
+    A->>U: ARM_IN_POS = 1 (pin 5)
+    Note over G: Open; release threshold ≤ 1300
+    G->>A: OBJ_HELD = 0
+    G->>U: OBJ_HELD = 0; count cycle with ARM_IN_POS
+    U->>A: SAFE_OK = 0: stop request at any time
+    U->>G: SAFE_OK = 0: stop request at any time
+    Note over U,G: Proposed stop and deliberate restart; integrated behavior unverified
