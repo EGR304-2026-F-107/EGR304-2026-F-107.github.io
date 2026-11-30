@@ -651,6 +651,57 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#subsystem-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      Subsystem Architecture
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#team-communication" class="md-nav__link">
+    <span class="md-ellipsis">
+      Team Communication
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#completed-gripper-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      Completed Gripper Verification
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#system-risks-and-mitigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      System Risks and Mitigation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remaining-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      Remaining Verification
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -807,6 +858,57 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#subsystem-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      Subsystem Architecture
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#team-communication" class="md-nav__link">
+    <span class="md-ellipsis">
+      Team Communication
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#completed-gripper-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      Completed Gripper Verification
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#system-risks-and-mitigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      System Risks and Mitigation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remaining-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      Remaining Verification
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -844,48 +946,99 @@
   <h1>Process Diagram</h1>
 
 <h2 id="introduction">Introduction</h2>
-<p>The process diagram shows how one pick-and-place cycle runs across Team 107's three boards: <strong>User Controls &amp; Safety</strong> (Dunyue Yang), <strong>Arm Motion Control</strong> (Yixiang Ren) and <strong>Gripper &amp; Object Handling</strong> (Canyon Miller). Each board has its own column. Arrows between columns are changes on the 8-pin jumper-wire link; the exact signals are defined on the <a href="../09-Message%20Structure/">Message Structure</a> page, and the firmware behind each box is described in the <a href="../07-Software%20Proposal/">Software Proposal</a>.</p>
+<p>The process diagram shows the proposed pick-and-place operating sequence across Team 107's three subsystems: User Controls &amp; Safety (Dunyue Yang), Arm Motion Control (Yixiang Ren), and Gripper &amp; Object Handling (Canyon Miller).</p>
+<p>Each subsystem uses an independent PIC18F57Q43 Curiosity Nano and communicates through an eight-pin parallel interface.</p>
+<p>The manufactured Gripper PCB uses a single J2 connector. A shared external wiring harness is proposed to replace the original daisy-chain arrangement.</p>
+<p>The signal definitions are provided on the Message Structure page, and the firmware implementation is described on the Software Proposal page.</p>
+<p>Independent Gripper sensor and interface testing has been completed. Automatic servo operation and the complete pick-and-place sequence remain pending verification.
+ Arrows between columns are changes on the 8-pin jumper-wire link; the exact signals are defined on the <a href="../09-Message%20Structure/">Message Structure</a> page, and the firmware behind each box is described in the <a href="../07-Software%20Proposal/">Software Proposal</a>.</p>
 <h2 id="research-question">Research Question</h2>
-<p><em>How do three independent microcontrollers, linked only by eight parallel wires, take turns to complete a pick-and-place cycle safely, and what happens when something goes wrong?</em></p>
-<p>The diagram answers this by showing, for every step, which board acts, which signal it changes, and which board is waiting for that change. It also shows the stop path that every board checks on every loop.</p>
+<p>How can three independent microcontrollers communicate through an eight-pin parallel interface to coordinate a safe and repeatable pick-and-place cycle?</p>
+<p>The process diagram describes which subsystem performs each action, which signals are transmitted, and how the receiving subsystem responds.</p>
+<p>The proposed sequence also includes safety checks, force feedback, and fault handling. These functions will be evaluated during integrated system testing.</p>
 <h2 id="process-diagram">Process Diagram</h2>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../image/Team107_Process_Diagram.png" data-desc-position="bottom"><img alt="Team 107 process diagram" src="../image/Team107_Process_Diagram.png"></a>
-<strong>Figure 1:</strong> Process diagram for one pick-and-place cycle (click to enlarge).</p>
+<strong>Figure 1:</strong> Proposed process diagram for one complete pick-and-place cycle (click to enlarge). Automatic actuator movement, fault handling, and integrated safety responses remain pending verification.</p>
 <h2 id="how-to-read-the-diagram">How to Read the Diagram</h2>
+<p>The following steps describe the proposed integrated operating sequence.</p>
 <ol>
-<li><strong>Power-up.</strong> Each board initializes with every output low and its motor or servo stopped. The Arm and Gripper boards wait.</li>
-<li><strong>Start.</strong> When the E-stop is released, the User board sets SAFE_OK = 1. When the user presses Start, it sets RUN_REQ = 1 and outputs the speed knob value on SPEED_SET.</li>
-<li><strong>Move to pick.</strong> The Arm board drives the joint forward with PWM on RC4 at the requested speed. When the move is done it sets ARM_IN_POS = 1 and GRIP_CMD = 1.</li>
-<li><strong>Grip.</strong> The Gripper board closes the claw until the FSR 402 reaches the force threshold, then sets OBJ_HELD = 1. It also outputs the measured force on GRIP_FORCE, and the User board displays it.</li>
-<li><strong>Move to place.</strong> The Arm board clears ARM_IN_POS and drives the joint in reverse with PWM on RC5. At the place position it sets ARM_IN_POS = 1 and GRIP_CMD = 0.</li>
-<li><strong>Release.</strong> The gripper opens and clears OBJ_HELD. The User board counts the cycle. If RUN_REQ is still 1, the cycle repeats.</li>
-<li><strong>Stop path (any time).</strong> If SAFE_OK becomes 0 because the E-stop is pressed, a fault occurs, or a wire is unplugged, the Arm board sets both PWM outputs to 0 %, the Gripper board holds, and the User board turns on the red LED and buzzer. The user must release the E-stop and press Start again to continue.</li>
-</ol>
-<h2 id="results">Results</h2>
-<ol>
-<li><strong>We divided the system by physical ownership.</strong> Every sensor and actuator is wired only to the microcontroller on its own board, so no raw sensor or motor signal crosses the team link. Only status, command and two 0–3.3 V analog values are shared, and they fit in 7 signal pins plus ground.</li>
-<li><strong>Each board meets the subsystem requirements.</strong> Each board has its own microcontroller, a 2 × 4 team-link header, and at least one sensor or actuator:<ul>
-<li>the Arm board has the DC gearmotor and FAN8100N H-bridge;</li>
-<li>the Gripper board has the servo claw and the FSR 402 force sensor;</li>
-<li>the User board has the E-stop, Start/Pause button, speed knob, LEDs and buzzer.</li>
-</ul>
+<li>
+<p><strong>Power-up:</strong> Each board initializes its MCC-configured peripherals and establishes safe startup conditions before actuator movement.</p>
 </li>
 <li>
-<p><strong>What happens if one board is missing, and how we reduce the risk.</strong></p>
-<ul>
-<li>Losing the User board: SAFE_OK is never driven, the pull-downs read 0, and the system stays safely stopped.</li>
-<li>Losing the Arm board: no motion happens.</li>
-<li>Losing the Gripper board: GRIP_CMD has no answer, so the Arm board times out and stops.</li>
-</ul>
-<p>We reduce these risks in four ways:</p>
-<ol>
-<li>Every input has a pull-down, so a missing board or wire reads as "stop".</li>
-<li>Each signal has one driver, so any board can be tested alone by pulling its inputs high or low with jumpers.</li>
-<li>All three boards use the same PIC18F57Q43 Curiosity Nano and the same team-link pin order, so any teammate can write a stub for another board.</li>
-<li>The Gripper board passes every team-link pin straight through (1:1), so the User board's SAFE_OK reaches the Arm board on the same wire.</li>
-</ol>
+<p><strong>Start:</strong> The User board sets SAFE_OK = 1 when operating conditions are safe. Pressing Start sets RUN_REQ = 1. The speed knob provides the SPEED_SET analog signal.</p>
+</li>
+<li>
+<p><strong>Move to pick:</strong> The Arm board drives the joint forward using PWM on RC4. After completing the programmed movement, it sets ARM_IN_POS = 1 and GRIP_CMD = 1.</p>
+</li>
+<li>
+<p><strong>Grip:</strong> The Gripper board checks the operating commands and closes the servo-operated claw. The FSR 402 measures gripping force through the MCP6004 signal conditioning circuit.</p>
+</li>
+<li>
+<p><strong>Force detection:</strong> The Gripper firmware averages 16 ADC samples. OBJ_HELD becomes HIGH when the reading reaches 1500 ADC counts and returns LOW when the reading falls to or below 1300 counts. These preliminary thresholds provide hysteresis.</p>
+</li>
+<li>
+<p><strong>Force reporting:</strong> The GRIP_FORCE signal is generated through a resistive voltage divider, producing approximately 0–3.2 V for the User board.</p>
+</li>
+<li>
+<p><strong>Move to place:</strong> After detecting OBJ_HELD, the Arm board clears ARM_IN_POS and moves toward the place position using reverse PWM on RC5. At the place position, it sets ARM_IN_POS = 1 and GRIP_CMD = 0.</p>
+</li>
+<li>
+<p><strong>Release:</strong> The Gripper opens, and OBJ_HELD returns LOW when the measured force reaches the release threshold. The User board records the completed cycle.</p>
+</li>
+<li>
+<p><strong>Repeat:</strong> The sequence repeats while RUN_REQ remains HIGH and safety conditions are satisfied.</p>
+</li>
+<li>
+<p><strong>Stop path:</strong> When SAFE_OK becomes LOW, the proposed system stops commanded actuator movement and activates the User board's warning indicators. Restarting should require a deliberate Start command.</p>
 </li>
 </ol>
+<p>The Gripper sensor measurements, threshold logic, and interface signals have passed independent bench testing. Automatic gripping, releasing, timeout handling, and safety responses remain pending implementation and verification.</p>
+<h2 id="results">Results</h2>
+<h3 id="subsystem-architecture">Subsystem Architecture</h3>
+<p>The system is divided into three independently developed subsystems:</p>
+<ul>
+<li><strong>Arm Motion Control:</strong> DC gearmotor, FAN8100N H-bridge, and PWM motor control.</li>
+<li><strong>Gripper &amp; Object Handling:</strong> Kitronik Klaw Mk2 servo, FSR 402 force sensor, MCP6004 signal conditioning circuit, and PIC ADC.</li>
+<li><strong>User Controls &amp; Safety:</strong> Emergency stop, Start/Pause button, speed knob, status LEDs, and buzzer.</li>
+</ul>
+<h3 id="team-communication">Team Communication</h3>
+<p>The eight-pin parallel interface consists of five digital signals, two analog signals, and a common ground.</p>
+<p>The manufactured Gripper PCB uses a single J2 connector. A proposed external shared wiring harness replaces the original internal pass-through arrangement.</p>
+<p>Each signal has one designated driver and one or more receivers.</p>
+<h3 id="completed-gripper-verification">Completed Gripper Verification</h3>
+<p>The following functions have passed independent bench testing:</p>
+<ul>
+<li>FSR 402 force sensor operation.</li>
+<li>MCP6004 signal conditioning.</li>
+<li>ADC measurements and grip detection thresholds.</li>
+<li>Debug LED operation.</li>
+<li>OBJ_HELD digital output.</li>
+<li>GRIP_FORCE analog output.</li>
+<li>SAFE_OK, RUN_REQ, GRIP_CMD, and ARM_IN_POS digital inputs.</li>
+<li>SPEED_SET analog input.</li>
+<li>J2 ground continuity.</li>
+</ul>
+<p>All eight Gripper team interface pins have passed individual bench testing.</p>
+<h3 id="system-risks-and-mitigation">System Risks and Mitigation</h3>
+<ul>
+<li>Loss of the User board prevents normal operating and safety commands.</li>
+<li>Loss of the Arm board prevents normal arm movement.</li>
+<li>Loss of the Gripper board prevents normal object handling.</li>
+<li>Missing or disconnected signals require verified fail-safe input behavior.</li>
+<li>Differences between 3.3 V and 5 V logic levels require electrical compatibility checks before integration.</li>
+</ul>
+<p>Independent subsystem testing, dedicated signal connections, accessible connectors, and debug indicators help reduce integration risks.</p>
+<h3 id="remaining-verification">Remaining Verification</h3>
+<ul>
+<li>Servo pulse timing and physical movement.</li>
+<li>Automatic gripping and releasing.</li>
+<li>Force threshold calibration.</li>
+<li>Electrical compatibility between subsystems.</li>
+<li>Shared wiring harness operation.</li>
+<li>Emergency stop and fault handling.</li>
+<li>Complete pick-and-place demonstration.</li>
+</ul>
 <h2 id="resources">Resources</h2>
 <p>The diagram source (Mermaid <code>.mmd</code> file and exported PNG) is available as a <a href="../image/Team107_Process_Diagram_source.zip"><em>Zip download</em></a>. The <code>.mmd</code> file can be edited at <a href="https://mermaid.live">mermaid.live</a>.</p>
 
