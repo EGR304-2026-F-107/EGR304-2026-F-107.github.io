@@ -4,47 +4,112 @@ title: Process Diagram
 
 ## Introduction
 
-The process diagram shows how one pick-and-place cycle runs across Team 107's three boards: **User Controls & Safety** (Dunyue Yang), **Arm Motion Control** (Yixiang Ren) and **Gripper & Object Handling** (Canyon Miller). Each board has its own column. Arrows between columns are changes on the 8-pin jumper-wire link; the exact signals are defined on the [Message Structure](09-Message%20Structure.md) page, and the firmware behind each box is described in the [Software Proposal](07-Software%20Proposal.md).
+The process diagram shows the proposed pick-and-place operating sequence across Team 107's three subsystems: User Controls & Safety (Dunyue Yang), Arm Motion Control (Yixiang Ren), and Gripper & Object Handling (Canyon Miller).
+
+Each subsystem uses an independent PIC18F57Q43 Curiosity Nano and communicates through an eight-pin parallel interface.
+
+The manufactured Gripper PCB uses a single J2 connector. A shared external wiring harness is proposed to replace the original daisy-chain arrangement.
+
+The signal definitions are provided on the Message Structure page, and the firmware implementation is described on the Software Proposal page.
+
+Independent Gripper sensor and interface testing has been completed. Automatic servo operation and the complete pick-and-place sequence remain pending verification.
+ Arrows between columns are changes on the 8-pin jumper-wire link; the exact signals are defined on the [Message Structure](09-Message%20Structure.md) page, and the firmware behind each box is described in the [Software Proposal](07-Software%20Proposal.md).
 
 ## Research Question
 
-*How do three independent microcontrollers, linked only by eight parallel wires, take turns to complete a pick-and-place cycle safely, and what happens when something goes wrong?*
+How can three independent microcontrollers communicate through an eight-pin parallel interface to coordinate a safe and repeatable pick-and-place cycle?
 
-The diagram answers this by showing, for every step, which board acts, which signal it changes, and which board is waiting for that change. It also shows the stop path that every board checks on every loop.
+The process diagram describes which subsystem performs each action, which signals are transmitted, and how the receiving subsystem responds.
+
+The proposed sequence also includes safety checks, force feedback, and fault handling. These functions will be evaluated during integrated system testing.
+
 
 ## Process Diagram
 
 ![Team 107 process diagram](image/Team107_Process_Diagram.png)
-**Figure 1:** Process diagram for one pick-and-place cycle (click to enlarge).
+**Figure 1:** Proposed process diagram for one complete pick-and-place cycle (click to enlarge). Automatic actuator movement, fault handling, and integrated safety responses remain pending verification.
 
 ## How to Read the Diagram
 
-1. **Power-up.** Each board initializes with every output low and its motor or servo stopped. The Arm and Gripper boards wait.
-2. **Start.** When the E-stop is released, the User board sets SAFE_OK = 1. When the user presses Start, it sets RUN_REQ = 1 and outputs the speed knob value on SPEED_SET.
-3. **Move to pick.** The Arm board drives the joint forward with PWM on RC4 at the requested speed. When the move is done it sets ARM_IN_POS = 1 and GRIP_CMD = 1.
-4. **Grip.** The Gripper board closes the claw until the FSR 402 reaches the force threshold, then sets OBJ_HELD = 1. It also outputs the measured force on GRIP_FORCE, and the User board displays it.
-5. **Move to place.** The Arm board clears ARM_IN_POS and drives the joint in reverse with PWM on RC5. At the place position it sets ARM_IN_POS = 1 and GRIP_CMD = 0.
-6. **Release.** The gripper opens and clears OBJ_HELD. The User board counts the cycle. If RUN_REQ is still 1, the cycle repeats.
-7. **Stop path (any time).** If SAFE_OK becomes 0 because the E-stop is pressed, a fault occurs, or a wire is unplugged, the Arm board sets both PWM outputs to 0 %, the Gripper board holds, and the User board turns on the red LED and buzzer. The user must release the E-stop and press Start again to continue.
+The following steps describe the proposed integrated operating sequence.
+
+1. **Power-up:** Each board initializes its MCC-configured peripherals and establishes safe startup conditions before actuator movement.
+
+2. **Start:** The User board sets SAFE_OK = 1 when operating conditions are safe. Pressing Start sets RUN_REQ = 1. The speed knob provides the SPEED_SET analog signal.
+
+3. **Move to pick:** The Arm board drives the joint forward using PWM on RC4. After completing the programmed movement, it sets ARM_IN_POS = 1 and GRIP_CMD = 1.
+
+4. **Grip:** The Gripper board checks the operating commands and closes the servo-operated claw. The FSR 402 measures gripping force through the MCP6004 signal conditioning circuit.
+
+5. **Force detection:** The Gripper firmware averages 16 ADC samples. OBJ_HELD becomes HIGH when the reading reaches 1500 ADC counts and returns LOW when the reading falls to or below 1300 counts. These preliminary thresholds provide hysteresis.
+
+6. **Force reporting:** The GRIP_FORCE signal is generated through a resistive voltage divider, producing approximately 0–3.2 V for the User board.
+
+7. **Move to place:** After detecting OBJ_HELD, the Arm board clears ARM_IN_POS and moves toward the place position using reverse PWM on RC5. At the place position, it sets ARM_IN_POS = 1 and GRIP_CMD = 0.
+
+8. **Release:** The Gripper opens, and OBJ_HELD returns LOW when the measured force reaches the release threshold. The User board records the completed cycle.
+
+9. **Repeat:** The sequence repeats while RUN_REQ remains HIGH and safety conditions are satisfied.
+
+10. **Stop path:** When SAFE_OK becomes LOW, the proposed system stops commanded actuator movement and activates the User board's warning indicators. Restarting should require a deliberate Start command.
+
+The Gripper sensor measurements, threshold logic, and interface signals have passed independent bench testing. Automatic gripping, releasing, timeout handling, and safety responses remain pending implementation and verification.
+
 
 ## Results
 
-1. **We divided the system by physical ownership.** Every sensor and actuator is wired only to the microcontroller on its own board, so no raw sensor or motor signal crosses the team link. Only status, command and two 0–3.3 V analog values are shared, and they fit in 7 signal pins plus ground.
-2. **Each board meets the subsystem requirements.** Each board has its own microcontroller, a 2 × 4 team-link header, and at least one sensor or actuator:
-    * the Arm board has the DC gearmotor and FAN8100N H-bridge;
-    * the Gripper board has the servo claw and the FSR 402 force sensor;
-    * the User board has the E-stop, Start/Pause button, speed knob, LEDs and buzzer.
-3. **What happens if one board is missing, and how we reduce the risk.**
-    * Losing the User board: SAFE_OK is never driven, the pull-downs read 0, and the system stays safely stopped.
-    * Losing the Arm board: no motion happens.
-    * Losing the Gripper board: GRIP_CMD has no answer, so the Arm board times out and stops.
+### Subsystem Architecture
 
-    We reduce these risks in four ways:
+The system is divided into three independently developed subsystems:
 
-    1. Every input has a pull-down, so a missing board or wire reads as "stop".
-    2. Each signal has one driver, so any board can be tested alone by pulling its inputs high or low with jumpers.
-    3. All three boards use the same PIC18F57Q43 Curiosity Nano and the same team-link pin order, so any teammate can write a stub for another board.
-    4. The Gripper board passes every team-link pin straight through (1:1), so the User board's SAFE_OK reaches the Arm board on the same wire.
+- **Arm Motion Control:** DC gearmotor, FAN8100N H-bridge, and PWM motor control.
+- **Gripper & Object Handling:** Kitronik Klaw Mk2 servo, FSR 402 force sensor, MCP6004 signal conditioning circuit, and PIC ADC.
+- **User Controls & Safety:** Emergency stop, Start/Pause button, speed knob, status LEDs, and buzzer.
+
+### Team Communication
+
+The eight-pin parallel interface consists of five digital signals, two analog signals, and a common ground.
+
+The manufactured Gripper PCB uses a single J2 connector. A proposed external shared wiring harness replaces the original internal pass-through arrangement.
+
+Each signal has one designated driver and one or more receivers.
+
+### Completed Gripper Verification
+
+The following functions have passed independent bench testing:
+
+- FSR 402 force sensor operation.
+- MCP6004 signal conditioning.
+- ADC measurements and grip detection thresholds.
+- Debug LED operation.
+- OBJ_HELD digital output.
+- GRIP_FORCE analog output.
+- SAFE_OK, RUN_REQ, GRIP_CMD, and ARM_IN_POS digital inputs.
+- SPEED_SET analog input.
+- J2 ground continuity.
+
+All eight Gripper team interface pins have passed individual bench testing.
+
+### System Risks and Mitigation
+
+- Loss of the User board prevents normal operating and safety commands.
+- Loss of the Arm board prevents normal arm movement.
+- Loss of the Gripper board prevents normal object handling.
+- Missing or disconnected signals require verified fail-safe input behavior.
+- Differences between 3.3 V and 5 V logic levels require electrical compatibility checks before integration.
+
+Independent subsystem testing, dedicated signal connections, accessible connectors, and debug indicators help reduce integration risks.
+
+### Remaining Verification
+
+- Servo pulse timing and physical movement.
+- Automatic gripping and releasing.
+- Force threshold calibration.
+- Electrical compatibility between subsystems.
+- Shared wiring harness operation.
+- Emergency stop and fault handling.
+- Complete pick-and-place demonstration.
+
 
 ## Resources
 
