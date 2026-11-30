@@ -3,11 +3,20 @@ title: Team Block Diagram
 ---
 
 ## Introduction
-**This block diagram shows how our team's three boards work together in a pick-and-place robotic arm system. Each board uses a Microchip PIC18F57Q43 Curiosity Nano and handles one function: Arm Motion Control drives a 6 V gearmotor through a FAN8100N H-bridge; Gripper & Object Handling drives the Kitronik Klaw Mk2 servo and reads an FSR 402 force sensor; User Controls & Safety reads the E-stop, start/pause button and speed knob and drives the status LEDs and buzzer.**
 
-**The boards are connected in a daisy chain with 8-pin jumper-wire links (2 × 4 pin headers). Pins 1–5 carry digital signals (SAFE_OK, RUN_REQ, GRIP_CMD, OBJ_HELD, ARM_IN_POS), pins 6–7 carry analog signals (SPEED_SET, GRIP_FORCE), and pin 8 is GND. Every sensor and actuator connects only to its own board's microcontroller, so only high-level status and command signals cross between boards. Arrows show signal direction.**
+This block diagram shows how our team's three boards work together in a pick-and-place robotic arm system. Each board uses a Microchip PIC18F57Q43 Curiosity Nano and handles one primary function:
 
-**Power is drawn the same way on every board: supply wiring is shown only from each source (9 V wall adapter or the PC's USB port) to its regulators, and the rail each block runs from is written in bold inside the block instead of drawing a supply line to it. Every Curiosity Nano runs at its factory 3.3 V from USB, so all team-link signals are 0 / 3.3 V, and all grounds are common through team-link pin 8.**
+- **Arm Motion Control:** Drives a 6 V gearmotor through a FAN8100N H-bridge.
+- **Gripper & Object Handling:** Controls the Kitronik Klaw Mk2 servo-operated gripper and measures gripping force using an FSR 402 force sensor and MCP6004 signal conditioning circuit.
+- **User Controls & Safety:** Reads the emergency stop, start/pause button, and speed knob while controlling the status LEDs and buzzer.
+
+The updated system uses a proposed shared eight-pin wiring harness rather than a daisy-chain connection through the Gripper board. The Gripper board now uses a single J2 eight-pin connector, eliminating the need for a second connector.
+
+Pins 1–5 carry digital signals (SAFE_OK, RUN_REQ, GRIP_CMD, OBJ_HELD, and ARM_IN_POS), pins 6–7 carry analog signals (SPEED_SET and GRIP_FORCE), and pin 8 provides a common ground.
+
+The Gripper board uses an external 9 V DC power supply and an L7805 voltage regulator to provide a regulated 5 V supply. The grip force signal is conditioned by the MCP6004 and scaled through a resistive voltage divider to approximately 0–3.2 V.
+
+Individual testing of the Gripper board has successfully verified the force sensor, signal conditioning circuit, microcontroller sensor reading, debug LED, and all eight team interface pins. Team-wide voltage compatibility and integrated operation remain to be verified.
 
 ## Research Question
 
@@ -16,104 +25,152 @@ title: Team Block Diagram
 * What are the risks to the current system if lose a teammate? How to de-risk the system design by grouping and/or distributing similar functions between teammates?
 
 ## Images
-![Team 107 block diagram](image/Team107_Team_Block_Diagram.png)
-**Figure 1:** Team block diagram (click the image to enlarge).
+
+[![Updated Team Block Diagram](images/Team107_Updated_Block_Diagram.png)](images/Team107_Updated_Block_Diagram.png)
+
+**Figure 1:** Updated Team 107 block diagram showing the single-connector gripper subsystem and proposed shared eight-pin team interface.
+
 
 ## Team Connection Tables
 
-The boards are joined in a daisy chain, Arm – Gripper – User. Each link is a 2 × 4 pin header on each board, joined pin for pin by eight female-to-female jumper wires.
+The updated system uses a proposed shared eight-pin wiring harness to connect the Arm Motion Control, Gripper & Object Handling, and User Controls & Safety subsystems.
 
-The Gripper board connects pins 1–8 of its Connector 1 straight through to its Connector 2. So every signal reaches every board, and "via Canyon" below means that the signal only passes through the Gripper board.
+Each subsystem uses one team interface connector. The Gripper board uses J2, eliminating the original second connector and internal pass-through arrangement. Corresponding signals will be connected through the external wiring harness.
 
-The pin numbers match each member's schematic and the block diagram above:
+### Table 1: Shared Team Interface
 
-* **Logic levels:** all digital signals are 0 / 3.3 V, because every Curiosity Nano runs at 3.3 V.
-* **Digital outputs:** each has a 330 Ω series resistor.
-* **Digital inputs:** each has a 10 kΩ pull-down, so an unplugged wire reads 0.
-
-**Table 1:** Connector between Yixiang (Arm Motion Control, J3) and Canyon (Gripper & Object Handling, Connector 1)
-
-| Pin | Signal | From | To | Type | Description |
+| Pin | Signal | Source | Destination | Type | Description |
 |---|---|---|---|---|---|
-| 1 | SAFE_OK | Dunyue (RD0), via Canyon | Yixiang (RD0) | 0 V / 3.3 V Digital | 1 = safe to run, 0 = stop all motion (E-stop, fault or unplugged wire) |
-| 2 | RUN_REQ | Dunyue (RD1), via Canyon | Yixiang (RD1) | 0 V / 3.3 V Digital | 1 = start / continue the cycle, 0 = pause after the current move |
-| 3 | GRIP_CMD | Yixiang (RD2) | Canyon (RD2) | 0 V / 3.3 V Digital | 1 = close the gripper, 0 = open it |
-| 4 | OBJ_HELD | Canyon (RD3) | Yixiang (RD3) | 0 V / 3.3 V Digital | 1 = object held (grip force at or above the threshold) |
-| 5 | ARM_IN_POS | Yixiang (RD4) | Canyon (RD4) | 0 V / 3.3 V Digital | 1 = arm is at its pick or place position, 0 = arm is moving |
-| 6 | SPEED_SET | Dunyue (RA2, DAC1), via Canyon | Yixiang (RA1, ANA1) | 0–3.3 V Analog | Arm speed request; higher voltage = higher PWM duty |
-| 7 | GRIP_FORCE | Canyon (RA2, DAC1) | - | - | not used on the Arm board (J3 pin 7 is not connected); passes on to Dunyue in Table 2 |
-| 8 | GND | Ground | Ground | Ground | Ground |
+| 1 | SAFE_OK | User (RD0) | Arm (RD0), Gripper (RD0) | Digital | HIGH = safe to operate; LOW = stop motion |
+| 2 | RUN_REQ | User (RD1) | Arm (RD1), Gripper (RD1) | Digital | Start or pause request |
+| 3 | GRIP_CMD | Arm (RD2) | Gripper (RD2) | Digital | HIGH = close gripper; LOW = open gripper |
+| 4 | OBJ_HELD | Gripper (RD3) | Arm (RD3), User (RD3) | Digital | Indicates that the grip force threshold has been reached |
+| 5 | ARM_IN_POS | Arm (RD4) | Gripper (RD4), User (RD4) | Digital | Indicates that the arm has reached its target position |
+| 6 | SPEED_SET | User (RA2, DAC1) | Arm (RA1), Gripper (RA1) | Analog | Speed request, nominally 0–3.3 V |
+| 7 | GRIP_FORCE | Gripper (MCP6004 and voltage divider) | User (RA1) | Analog | Measured grip force, approximately 0–3.2 V |
+| 8 | GND | Common ground | All subsystems | Ground | Shared electrical reference |
 
-**Table 2:** Connector between Canyon (Gripper & Object Handling, Connector 2) and Dunyue (User Controls & Safety)
+### Table 2: Gripper Connector Verification
 
-| Pin | Signal | From | To | Type | Description |
-|---|---|---|---|---|---|
-| 1 | SAFE_OK | Dunyue (RD0) | Canyon (RD0); Yixiang (RD0) via Canyon | 0 V / 3.3 V Digital | 1 = safe to run, 0 = stop all motion |
-| 2 | RUN_REQ | Dunyue (RD1) | Yixiang (RD1) via Canyon | 0 V / 3.3 V Digital | Start / pause request (Canyon's RD1 is not used) |
-| 3 | GRIP_CMD | Yixiang (RD2), via Canyon | - | - | not used on the User board (Dunyue's RD2 is an unused input) |
-| 4 | OBJ_HELD | Canyon (RD3) | Dunyue (RD3) | 0 V / 3.3 V Digital | Object held; used for the cycle counter and status LEDs |
-| 5 | ARM_IN_POS | Yixiang (RD4), via Canyon | Dunyue (RD4) | 0 V / 3.3 V Digital | Arm in position; used for the cycle counter |
-| 6 | SPEED_SET | Dunyue (RA2, DAC1) | Yixiang (RA1, ANA1) via Canyon | 0–3.3 V Analog | Speed knob value (Canyon's RA1 is not used) |
-| 7 | GRIP_FORCE | Canyon (RA2, DAC1) | Dunyue (RA1, ANA1) | 0–3.3 V Analog | Measured grip force; higher voltage = more force |
-| 8 | GND | Ground | Ground | Ground | Ground |
+| J2 Pin | Signal | Gripper Connection | Verification Method | Result |
+|---|---|---|---|---|
+| 1 | SAFE_OK | RD0 | Digital HIGH and LOW input test | Passed |
+| 2 | RUN_REQ | RD1 | Digital HIGH and LOW input test | Passed |
+| 3 | GRIP_CMD | RD2 | Digital HIGH and LOW input test | Passed |
+| 4 | OBJ_HELD | RD3 | Output voltage measured during force sensor operation | Passed |
+| 5 | ARM_IN_POS | RD4 | Digital HIGH and LOW input test | Passed |
+| 6 | SPEED_SET | RA1 | Analog loopback and ADC threshold test | Passed |
+| 7 | GRIP_FORCE | Resistive voltage divider | Analog output voltage measurement | Passed |
+| 8 | GND | PCB ground | Continuity test | Passed |
 
-The meaning and timing of each signal are on the [Message Structure](09-Message%20Structure.md) page.
+All eight Gripper connector pins have passed independent bench testing.
 
+### Electrical Compatibility
+
+The original team interface was designed for 3.3 V logic. The manufactured Gripper PCB operates from a regulated 5 V supply. Digital input thresholds and output voltage compatibility must be verified before connecting the three subsystems. Level-shifting circuitry may be required.
+
+The shared wiring harness and full team communication remain pending integration testing.
+
+The meaning and timing of each signal are described on the Message Structure page.
 ## Results
-1. **Interconnections are kept to a minimum.** The system is divided by physical ownership. Every sensor and actuator is wired only to the microcontroller on its own board, so no raw sensor or motor signal crosses the team link. Only high-level status and command signals are shared between boards: five digital, two analog and ground. This fits the whole team on one 8-pin connector, with one wire per signal.<br>
-2. **Every teammate meets the minimum project requirements.** Each board has its own microcontroller, at least one 2 × 4 team-link header, and at least one sensor or actuator, and each board uses different peripherals:
-    * The Arm board has a DC gearmotor, an H-bridge and two PWM outputs.
-    * The Gripper board has a servo (PWM) and a force sensor (ADC).
-    * The User board has an E-stop, buttons, a speed knob (ADC), a DAC output for SPEED_SET, LEDs and a buzzer.<br>
-3. **Losing a teammate's board is a known risk.**
-    * If the User board is missing, SAFE_OK is never driven, so the system stays safely stopped and cannot run.
-    * If the Gripper board is missing, the chain between the other two boards breaks, because it sits in the middle.
-    * If the Arm board is missing, there is no motion.
 
-   We reduce these risks in four ways:<br>
-  (1) Every board's digital inputs have pull-down resistors and every board has test points or headers, so jumpers can simulate a missing teammate's signals and the other boards can still be tested.<br>
-  (2) The Gripper board passes pins 1–8 straight through from Connector 1 to Connector 2, so the jumper wires can run directly from the Arm board to the User board and the chain still works without the Gripper board.<br>
-  (3) All three boards use the same MCU, the same pin map and the same signal definitions, so any teammate can write a stub for another board's interface.<br>
-  (4) Safety does not depend on firmware messages. SAFE_OK is a dedicated wire from the User board's E-stop logic, and the pull-downs on the receiving boards turn a broken or unplugged wire into "stop".<br>
+1. **Minimized interconnections:** The system is divided into three independent subsystems. Five digital signals, two analog signals, and a common ground are shared through an eight-pin team interface.
+
+2. **Subsystem functionality:**
+    - The Arm Motion Control board uses a DC gearmotor, H-bridge, and PWM control.
+    - The Gripper & Object Handling board uses a servo, FSR 402 force sensor, MCP6004 signal conditioning circuit, and ADC.
+    - The User Controls & Safety board uses an emergency stop, buttons, speed knob, status LEDs, and buzzer.
+
+3. **Gripper subsystem verification:** The manufactured Gripper PCB has successfully passed independent bench testing of its power supply, force sensor, signal conditioning circuit, microcontroller sensor reading, debug LED, and all eight team interface pins.
+
+4. **Improved modularity:** The Gripper board now uses a single J2 connector instead of two connectors. A proposed external shared wiring harness replaces the original internal pass-through arrangement.
+
+5. **Remaining integration risks:**
+    - Loss of the User Controls & Safety board prevents normal safety and operating commands.
+    - Loss of the Arm Motion Control board prevents arm movement.
+    - Loss of the Gripper board prevents object handling.
+    - Differences in subsystem operating voltages must be resolved before connecting the boards.
+
+Independent subsystem testing reduces integration risks by allowing each teammate to verify hardware and software functionality before connecting the complete system.
+
 
 ## Design Decision-Making Process
 
-**Why three boards split by function.** The arm was divided into Arm Motion Control, Gripper & Object Handling, and User Controls & Safety, so that each member owns one physical function end to end and each board can be built and tested alone. Grouping all user inputs and status outputs on one board puts the safety logic in a single place. Keeping the motor on its own board keeps motor current and noise away from the other boards.
+### Division of Subsystems
 
-**Why an 8-pin parallel link instead of a serial bus.** Each signal has its own wire and exactly one driver, so the link needs no protocol firmware. It can be checked with a multimeter or an LED, and a fault on one wire does not corrupt the others. The two analog signals (SPEED_SET and GRIP_FORCE) are sent as voltages from a DAC, which avoids encoding numbers. Every Curiosity Nano runs at 3.3 V, so all team-link signals use the same 0 / 3.3 V levels.
+The robotic arm is divided into Arm Motion Control, Gripper & Object Handling, and User Controls & Safety. This allows each teammate to independently develop, manufacture, program, and test their subsystem.
 
-**Why a daisy chain (Arm – Gripper – User).** The Gripper sits in the middle because it exchanges signals with both other boards, and it passes the team link through 1:1 so the Arm and User boards still see every signal.
+### Eight-Pin Parallel Interface
 
-**Why each board has its own power.** Each board has its own 9 V adapter input and regulators for its actuator: the 6 V motor rail on the Arm board, the 5 V servo rail on the Gripper board and the 5 V buzzer rail on the User board. Every Nano is powered from USB. This way each board can be powered and tested alone, and motor current never flows through a teammate's board. Grounds are joined through team-link pin 8.
+An eight-pin parallel interface was selected instead of serial communication because each signal has a dedicated connection. This simplifies troubleshooting and allows digital and analog signals to be verified using a multimeter, oscilloscope, or debug LED.
 
-### How the block diagram meets the product requirements
+### Single Gripper Connector
 
-| Requirement | How the architecture meets it |
+The original Gripper design included two connectors to support a daisy-chain arrangement. The manufactured Gripper PCB uses a single J2 eight-pin connector.
+
+A shared external wiring harness is proposed to connect the three subsystems without requiring internal pass-through connections on the Gripper PCB.
+
+### Independent Power Supplies
+
+Each subsystem has its own power circuitry to support independent operation and testing.
+
+The Gripper PCB uses an external 9 V DC supply and an L7805 regulator to provide a regulated 5 V supply. All subsystems will share a common ground through pin 8 of the team interface.
+
+Digital voltage compatibility must be verified before connecting the subsystems.
+
+### Grip Force Signal Conditioning
+
+The FSR 402 measures pressure applied to the gripper. The MCP6004 conditions the sensor signal before it is read by the PIC ADC.
+
+A resistive voltage divider scales the conditioned signal to approximately 0–3.2 V for the GRIP_FORCE output. This replaces the originally proposed DAC-based output.
+
+### Hardware Verification
+
+Individual connector testing was performed using controlled HIGH and LOW inputs, analog loopback testing, voltage measurements, and ground continuity measurements.
+
+All eight pins of the Gripper interface passed independent bench testing. Full system integration remains to be completed.
+
+
+## How the block diagram meets the product requirements
+
+| Requirement | How the architecture addresses it |
 |---|---|
-| PR-01 Pick-and-place sequence | The ARM_IN_POS → GRIP_CMD → OBJ_HELD handshake sequences the arm and gripper across boards |
-| PR-02 / PR-04 Repeatable, stable motion | The Arm board drives its joint from a regulated 6 V rail with PWM speed control, independent of the other boards' loads |
-| PR-03 / PR-08 Gripper control | The Gripper board's servo and FSR 402 close the grip on command and report OBJ_HELD and GRIP_FORCE |
-| PR-07 / PR-16 Programmable movement | Speed (SPEED_SET) and the sequence are set in firmware and by the speed knob, and the result is visible on the arm |
-| PR-10 / PR-11 Modular, expandable | Independent boards, labelled pin-header connectors, pass-through wiring and spare-I/O headers |
-| PR-12 Stop motion | The E-stop on the User board drives SAFE_OK low, and every board stops when SAFE_OK is 0, including when a wire is unplugged |
-| PR-14 Electrical limits | Each board has its own fused supply and regulators sized in its power budget; all logic levels are 3.3 V |
-| PR-15 Beginner accessibility | Each board does one job, and signals can be watched with an LED or a meter |
+| PR-01 Pick-and-place sequence | ARM_IN_POS, GRIP_CMD, and OBJ_HELD coordinate the proposed arm and gripper sequence. |
+| PR-02 / PR-04 Repeatable, stable motion | The Arm board uses a regulated motor supply and PWM speed control. |
+| PR-03 / PR-08 Gripper control | The servo and FSR 402 provide the hardware required for gripping and force feedback. |
+| PR-07 / PR-16 Programmable movement | Firmware and SPEED_SET provide the intended movement and speed commands. |
+| PR-10 / PR-11 Modular, expandable | Independent PCBs and a shared eight-pin interface support modular subsystem development. |
+| PR-12 Stop motion | SAFE_OK provides the intended safety command. Integrated stop behavior remains to be verified. |
+| PR-14 Electrical limits | Independent regulated supplies and voltage compatibility checks support safe electrical operation. |
+| PR-15 Beginner accessibility | Dedicated subsystem functions, debug LEDs, and accessible connectors simplify testing and troubleshooting. |
 
 ## Conclusions and Future Work
 
-The block diagram fixes the hardware architecture, the parts on each board, the power arrangement and the 8-pin interface for Team 107.
+The updated block diagram represents the current hardware architecture of Team 107's Simple Educational Robotic Arm.
+
+The Gripper & Object Handling subsystem has been manufactured and independently tested. The updated design uses a single eight-pin J2 connector, an external regulated power supply, and an analog grip force output generated through a resistive voltage divider.
+
+All eight Gripper interface pins have passed individual bench testing.
 
 Future work includes:
 
-* building the three boards and testing the team-link signals between them;
-* verifying the SAFE_OK stop behavior with the link connected and with wires unplugged;
-* adding joint position feedback on the Arm board's expansion header if testing shows that timed moves are not repeatable enough.
+- Verifying servo PWM and physical gripper movement.
+- Implementing automatic gripping and releasing.
+- Confirming voltage compatibility between all three subsystems.
+- Implementing and testing the proposed shared wiring harness.
+- Verifying emergency stop and safety behavior.
+- Demonstrating communication between all three subsystems.
+- Completing the Team System Verification demonstration.
 
-The block diagram will be updated after integration testing and instructor feedback.
+The block diagram and connection tables will be updated as necessary following integrated system testing and instructor feedback.
+
 
 ## Resources
 
-The block diagram source files (editable draw.io file and exported PNG) are available as a [*Zip download*](image/Team107_Team_Block_Diagram_source.zip). The draw.io file can also be opened directly: [*Team107_Team_Block_Diagram.drawio*](image/Team107_Team_Block_Diagram.drawio).
+- [Updated Team Block Diagram (PNG)](images/Team107_Updated_Block_Diagram.png)
+- [Editable Draw.io File](images/Team107_Updated_Block_Diagram.drawio)
+- [Complete Block Diagram ZIP Package](images/Team107_Updated_Block_Diagram.zip)
+
 
 
 
