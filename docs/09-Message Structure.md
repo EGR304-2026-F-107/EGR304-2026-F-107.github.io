@@ -60,9 +60,9 @@ The Gripper interface has passed independent bench testing. The proposed shared 
 
 ## Message Sequence
 
-![Team 107 message sequence](image/Team107_Message_Sequence.png)
-**Figure 1:** Original proposed message sequence for one pick-and-place cycle. The electrical annotations and GRIP_FORCE output source require revision to reflect the manufactured Gripper PCB. Integrated operation remains pending verification.
+[![Updated Message Sequence](image/Team107_Updated_Message_Sequence.png)](image/Team107_Updated_Message_Sequence.png)
 
+**Figure 1:** Updated proposed signal sequence for one complete pick-and-place cycle using the single J2 Gripper connector and proposed shared eight-pin wiring harness. Integrated operation and safety behavior remain pending verification.
 
 ## Handshake Rules
 
@@ -124,4 +124,8 @@ This table describes the intended signal sequence rather than measured integrate
 
 ## Resources
 
-The sequence diagram source (Mermaid `.mmd` file and exported PNG) is available as a [*Zip download*](image/Team107_Message_Structure_source.zip). The `.mmd` file can be edited at [mermaid.live](https://mermaid.live).
+- [Updated Message Sequence (PNG)](image/Team107_Updated_Message_Sequence.png)
+- [Editable Mermaid Source (MMD)](image/Team107_Updated_Message_Sequence.mmd)
+- [Complete Message Sequence Source Package (ZIP)](image/Team107_Updated_Message_Sequence_source.zip)
+
+The Mermaid source file can be edited at [Mermaid Live](https://mermaid.live/).
