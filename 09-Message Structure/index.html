@@ -644,6 +644,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Signal Definitions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#electrical-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      Electrical Rules
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -667,9 +682,24 @@
         <li class="md-nav__item">
   <a href="#example-one-cycle-on-the-wires" class="md-nav__link">
     <span class="md-ellipsis">
-      Example: one cycle on the wires
+      Example: One Cycle on the Wires
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Example: One Cycle on the Wires">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#verification-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      Verification Status
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -780,6 +810,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Signal Definitions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#electrical-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      Electrical Rules
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -803,9 +848,24 @@
         <li class="md-nav__item">
   <a href="#example-one-cycle-on-the-wires" class="md-nav__link">
     <span class="md-ellipsis">
-      Example: one cycle on the wires
+      Example: One Cycle on the Wires
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Example: One Cycle on the Wires">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#verification-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      Verification Status
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -844,9 +904,15 @@
   <h1>Message Structure</h1>
 
 <h2 id="introduction">Introduction</h2>
-<p>Team 107's boards do not exchange serial messages. Each "message" is the level of one wire on the <strong>8-pin team link</strong> (a 2 × 4 pin header on each board, connected with female-to-female jumper wires) that links the User Controls &amp; Safety, Gripper &amp; Object Handling and Arm Motion Control boards in a daisy chain. This page defines every signal and the order in which they change during a cycle. The <a href="../08-Process%20Diagram/">Process Diagram</a> shows the same cycle from each board's point of view.</p>
+<p>Team 107's robotic arm uses an eight-pin parallel communication interface rather than serial messages. Each signal has a dedicated wire and one designated driver.</p>
+<p>The interface connects the User Controls &amp; Safety, Arm Motion Control, and Gripper &amp; Object Handling subsystems.</p>
+<p>The manufactured Gripper PCB uses a single J2 eight-pin connector. A shared external wiring harness is proposed to replace the original daisy-chain arrangement.</p>
+<p>The interface consists of five digital signals, two analog signals, and a common ground.</p>
+<p>This page defines the signal assignments, electrical requirements, and proposed communication sequence for a complete pick-and-place cycle.</p>
+<p>All eight Gripper interface pins have passed independent bench testing. Integrated communication and automatic actuator operation remain pending verification.
+ The <a href="../08-Process%20Diagram/">Process Diagram</a> shows the same cycle from each board's point of view.</p>
 <h2 id="signal-definitions">Signal Definitions</h2>
-<p>All logic signals use 0 / 3.3 V levels, because all three Curiosity Nanos run at 3.3 V. Each signal has exactly <strong>one driver</strong>. The Gripper board passes all eight pins straight through (1:1), so every board sees every signal.</p>
+<p>Each team interface signal has one designated driver and one or more receivers.</p>
 <table>
 <thead>
 <tr>
@@ -855,9 +921,8 @@
 <th>Type</th>
 <th>Driver</th>
 <th>Receiver(s)</th>
-<th>1 / high means</th>
-<th>0 / low means</th>
-<th>Unplugged reads</th>
+<th>HIGH or increasing voltage</th>
+<th>LOW or decreasing voltage</th>
 </tr>
 </thead>
 <tbody>
@@ -865,104 +930,133 @@
 <td>1</td>
 <td>SAFE_OK</td>
 <td>Digital</td>
-<td>User (RD0)</td>
-<td>Arm, Gripper</td>
-<td>Safe to run</td>
-<td>Stop now</td>
-<td>0 (stop)</td>
+<td>User RD0</td>
+<td>Arm RD0, Gripper RD0</td>
+<td>Permission to operate</td>
+<td>Stop request</td>
 </tr>
 <tr>
 <td>2</td>
 <td>RUN_REQ</td>
 <td>Digital</td>
-<td>User (RD1)</td>
-<td>Arm</td>
-<td>Start / continue cycle</td>
-<td>Pause after current move</td>
-<td>0</td>
+<td>User RD1</td>
+<td>Arm RD1, Gripper RD1</td>
+<td>Start or continue</td>
+<td>Pause request</td>
 </tr>
 <tr>
 <td>3</td>
 <td>GRIP_CMD</td>
 <td>Digital</td>
-<td>Arm (RD2)</td>
-<td>Gripper</td>
+<td>Arm RD2</td>
+<td>Gripper RD2</td>
 <td>Close gripper</td>
 <td>Open gripper</td>
-<td>0 (open)</td>
 </tr>
 <tr>
 <td>4</td>
 <td>OBJ_HELD</td>
 <td>Digital</td>
-<td>Gripper (RD3)</td>
-<td>Arm, User</td>
-<td>Object held (force ≥ threshold)</td>
-<td>Not holding</td>
-<td>0</td>
+<td>Gripper RD3</td>
+<td>Arm RD3, User RD3</td>
+<td>Grip threshold reached</td>
+<td>Grip not detected</td>
 </tr>
 <tr>
 <td>5</td>
 <td>ARM_IN_POS</td>
 <td>Digital</td>
-<td>Arm (RD4)</td>
-<td>Gripper, User</td>
-<td>Arm is at its target</td>
-<td>Arm is moving</td>
-<td>0</td>
+<td>Arm RD4</td>
+<td>Gripper RD4, User RD4</td>
+<td>Arm at target</td>
+<td>Arm not at target</td>
 </tr>
 <tr>
 <td>6</td>
 <td>SPEED_SET</td>
-<td>Analog 0–3.3 V</td>
-<td>User DAC (RA2)</td>
-<td>Arm ADC (RA1)</td>
-<td>Higher voltage = faster</td>
-<td>0 V = slowest</td>
-<td>0 V</td>
+<td>Analog</td>
+<td>User RA2 DAC</td>
+<td>Arm RA1, Gripper RA1</td>
+<td>Higher speed request</td>
+<td>Lower speed request</td>
 </tr>
 <tr>
 <td>7</td>
 <td>GRIP_FORCE</td>
-<td>Analog 0–3.3 V</td>
-<td>Gripper DAC (RA2)</td>
-<td>User ADC (RA1)</td>
-<td>Higher voltage = more force</td>
-<td>0 V = no force</td>
-<td>0 V</td>
+<td>Analog</td>
+<td>Gripper voltage divider</td>
+<td>User RA1</td>
+<td>Higher sensor reading</td>
+<td>Lower sensor reading</td>
 </tr>
 <tr>
 <td>8</td>
 <td>GND</td>
 <td>Ground</td>
-<td>—</td>
-<td>all</td>
-<td>Common reference</td>
-<td></td>
-<td></td>
+<td>Common ground</td>
+<td>All subsystems</td>
+<td>Common electrical reference</td>
+<td>Common electrical reference</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Electrical rules</strong></p>
+<p>The SPEED_SET signal has a proposed range of 0–3.3 V.</p>
+<p>The GRIP_FORCE signal has a measured range of approximately 0–3.2 V and is generated directly by the MCP6004 output through a 10 kOhm and 18 kOhm resistive voltage divider.</p>
+<p>The Gripper firmware reads all five incoming digital and analog control signals and updates OBJ_HELD using the force sensor measurements.</p>
+<p>The behavior of disconnected inputs must be verified before system integration.</p>
+<h3 id="electrical-rules">Electrical Rules</h3>
 <ul>
-<li>Every digital input has a 10 kΩ pull-down, so a missing wire or an unpowered board reads 0.</li>
-<li>Every digital output has a 330 Ω series resistor, which limits current if two boards ever drive the same wire by mistake.</li>
-<li>Analog inputs have a 1 kΩ / 0.1 µF RC filter before the ADC.</li>
-<li>The connectors are plain 2 × 4 pin headers joined by individual jumper wires, so nothing is keyed. Pin 1 and the signal names are marked next to every header, and GND uses a fixed wire colour. A wire on the wrong pin cannot cause damage: the link carries only 3.3 V logic and GND, every output has a 330 Ω series resistor and every input has a pull-down.</li>
+<li>Each team interface signal must have only one designated output driver.</li>
+<li>All three subsystems must share a common electrical ground through pin 8.</li>
+<li>Connector pin numbers and signal assignments must be verified before connecting the boards.</li>
+<li>Wiring changes must be performed with subsystem power disconnected.</li>
+<li>The manufactured Gripper PCB operates from a regulated 5 V supply.</li>
+<li>The other subsystems were originally documented as operating with 3.3 V logic.</li>
+<li>Digital voltage compatibility and input thresholds must be verified before integration.</li>
+<li>Level-shifting circuitry may be required to safely connect 5 V and 3.3 V digital signals.</li>
+<li>Input pull-down resistors and disconnected-wire behavior must be verified on each manufactured PCB.</li>
+<li>Incorrect wiring or incompatible voltage levels may damage the microcontrollers.</li>
+<li>The GRIP_FORCE analog output is scaled to approximately 0–3.2 V through a resistive voltage divider.</li>
 </ul>
+<p>The Gripper interface has passed independent bench testing. The proposed shared wiring harness must not be connected until electrical compatibility has been confirmed.</p>
 <h2 id="message-sequence">Message Sequence</h2>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../image/Team107_Message_Sequence.png" data-desc-position="bottom"><img alt="Team 107 message sequence" src="../image/Team107_Message_Sequence.png"></a>
-<strong>Figure 1:</strong> Signal sequence for one pick-and-place cycle and the stop path (click to enlarge).</p>
+<strong>Figure 1:</strong> Original proposed message sequence for one pick-and-place cycle. The electrical annotations and GRIP_FORCE output source require revision to reflect the manufactured Gripper PCB. Integrated operation remains pending verification.</p>
 <h2 id="handshake-rules">Handshake Rules</h2>
+<p>The following rules describe the proposed integrated operating sequence.</p>
 <ol>
-<li><strong>Nothing moves without SAFE_OK = 1.</strong> Both the Arm and Gripper boards check SAFE_OK at the top of every loop. A 0 stops all motion immediately, whatever state the board is in.</li>
-<li><strong>The Arm board leads the cycle.</strong> It starts only when SAFE_OK = 1 and RUN_REQ = 1, and it is the only board that drives GRIP_CMD and ARM_IN_POS.</li>
-<li><strong>The Gripper board acts only when the arm is in position.</strong> It closes on GRIP_CMD = 1 only while ARM_IN_POS = 1, and opens on GRIP_CMD = 0.</li>
-<li><strong>The Arm board waits for OBJ_HELD before carrying an object.</strong> If OBJ_HELD does not rise within the grip timeout, the arm clears GRIP_CMD and retries once, then shows a fault.</li>
-<li><strong>Restart is deliberate.</strong> After any stop, the User board drops RUN_REQ. The user must release the E-stop and press Start again.</li>
-<li><strong>Analog values are advisory.</strong> SPEED_SET only scales the arm's PWM duty, and GRIP_FORCE is only displayed. A bad analog value cannot start motion on its own.</li>
+<li>
+<p><strong>Safety permission:</strong> SAFE_OK must be HIGH before commanded actuator movement is permitted. A LOW signal requests the system to stop.</p>
+</li>
+<li>
+<p><strong>Operating request:</strong> The User board controls RUN_REQ. The Arm and Gripper boards receive this signal.</p>
+</li>
+<li>
+<p><strong>Arm control:</strong> The Arm board leads the pick-and-place sequence and is the designated driver of GRIP_CMD and ARM_IN_POS.</p>
+</li>
+<li>
+<p><strong>Gripper control:</strong> The proposed Gripper firmware closes or opens the claw according to GRIP_CMD when the arm is in position and operating conditions permit movement.</p>
+</li>
+<li>
+<p><strong>Force detection:</strong> The Gripper firmware averages 16 ADC samples from the FSR 402 sensor. OBJ_HELD becomes HIGH at 1500 ADC counts and returns LOW at or below 1300 ADC counts.</p>
+</li>
+<li>
+<p><strong>Object handling:</strong> The Arm board waits for OBJ_HELD before carrying an object. Grip timeout and retry behavior remain pending implementation and verification.</p>
+</li>
+<li>
+<p><strong>Force reporting:</strong> GRIP_FORCE continuously provides the conditioned sensor voltage through the hardware voltage divider.</p>
+</li>
+<li>
+<p><strong>Restart:</strong> Following a safety stop, restarting should require a deliberate Start command.</p>
+</li>
+<li>
+<p><strong>Analog signals:</strong> SPEED_SET provides the requested arm speed. GRIP_FORCE provides force sensor information to the User board. Neither analog signal should independently initiate movement.</p>
+</li>
 </ol>
-<h2 id="example-one-cycle-on-the-wires">Example: one cycle on the wires</h2>
+<p>The Gripper sensor readings, threshold logic, and individual interface signals have passed bench testing.</p>
+<p>Automatic actuator responses, timeout handling, and integrated safety behavior remain pending verification.</p>
+<h2 id="example-one-cycle-on-the-wires">Example: One Cycle on the Wires</h2>
+<p>The following table represents the proposed integrated communication sequence.</p>
 <table>
 <thead>
 <tr>
@@ -972,7 +1066,7 @@
 <th>ARM_IN_POS</th>
 <th>GRIP_CMD</th>
 <th>OBJ_HELD</th>
-<th>What is happening</th>
+<th>Expected behavior</th>
 </tr>
 </thead>
 <tbody>
@@ -1010,7 +1104,7 @@
 <td>1</td>
 <td>1</td>
 <td>1</td>
-<td>Object held</td>
+<td>Grip threshold reached</td>
 </tr>
 <tr>
 <td>Carrying</td>
@@ -1037,19 +1131,32 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td>Cycle counted; repeat</td>
+<td>Cycle complete</td>
 </tr>
 <tr>
 <td>E-stop</td>
 <td>0</td>
 <td>0</td>
-<td>x</td>
-<td>x</td>
-<td>x</td>
-<td>All motion stopped</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>Safety stop requested</td>
 </tr>
 </tbody>
 </table>
+<p>X indicates a signal state that is not specified in this example.</p>
+<p>This table describes the intended signal sequence rather than measured integrated system results.</p>
+<h3 id="verification-status">Verification Status</h3>
+<ul>
+<li>All eight Gripper interface pins: independently tested.</li>
+<li>Grip detection and release thresholds: bench tested.</li>
+<li>GRIP_FORCE analog output: bench tested.</li>
+<li>Physical servo movement: pending.</li>
+<li>Automatic gripping and releasing: pending.</li>
+<li>Voltage compatibility: pending.</li>
+<li>Complete team handshake: pending.</li>
+<li>Emergency stop response: pending.</li>
+</ul>
 <h2 id="resources">Resources</h2>
 <p>The sequence diagram source (Mermaid <code>.mmd</code> file and exported PNG) is available as a <a href="../image/Team107_Message_Structure_source.zip"><em>Zip download</em></a>. The <code>.mmd</code> file can be edited at <a href="https://mermaid.live">mermaid.live</a>.</p>
 
