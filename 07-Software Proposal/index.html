@@ -1792,47 +1792,95 @@
 <p>The manufactured Gripper PCB uses an external 9 V DC supply and an L7805 regulator to provide a regulated 5 V supply.</p>
 <p>All eight team interface pins have passed independent bench testing. The servo control sequence and integrated safety behavior remain pending verification.</p>
 <h3 id="subsystem-3-user-controls-safety-dunyue-yang">Subsystem 3: User Controls &amp; Safety (Dunyue Yang)</h3>
+<p>The User Controls &amp; Safety board provides user commands,
+safety monitoring, speed adjustment, and system feedback.</p>
 <table>
 <thead>
 <tr>
 <th>Function</th>
-<th>Peripheral / pin</th>
-<th>Firmware behavior</th>
+<th>PIC Pin</th>
+<th>Firmware Behavior</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Emergency stop</td>
-<td>RB0 input (normally closed contact)</td>
-<td>Opening the switch sets SAFE_OK = 0 immediately</td>
+<td>Emergency Stop</td>
+<td>RB0</td>
+<td>Disables SAFE_OK and RUN_REQ</td>
 </tr>
 <tr>
-<td>Start / Pause</td>
-<td>RB1 input</td>
-<td>Debounced; toggles RUN_REQ</td>
+<td>Start/Pause</td>
+<td>RB1</td>
+<td>Toggles the operating request</td>
 </tr>
 <tr>
-<td>Speed knob</td>
-<td>ADC on RA0 (10 kΩ potentiometer)</td>
-<td>Filtered and sent to the Arm board as SPEED_SET from DAC1 on RA2</td>
+<td>Speed Knob</td>
+<td>RA0</td>
+<td>Reads the speed request using ADC</td>
 </tr>
 <tr>
-<td>Status</td>
-<td>RB2 green LED, RB3 red LED, buzzer through ULN2003A on RC4 (PWM)</td>
-<td>Green: running / idle; red + buzzer: stop or fault</td>
+<td>Speed Command</td>
+<td>RA2</td>
+<td>Generates the analog speed reference</td>
 </tr>
 <tr>
-<td>Link outputs</td>
-<td>RD0 SAFE_OK, RD1 RUN_REQ, RA2 SPEED_SET</td>
-<td>SAFE_OK is driven high only while the E-stop is released and no fault is present</td>
+<td>SAFE_OK</td>
+<td>RD0</td>
+<td>Sends safety permission</td>
 </tr>
 <tr>
-<td>Link inputs</td>
-<td>RD3 OBJ_HELD, RD4 ARM_IN_POS, RA1 GRIP_FORCE (ADC)</td>
-<td>Used for the cycle counter and the status display</td>
+<td>RUN_REQ</td>
+<td>RD1</td>
+<td>Sends the operating request</td>
+</tr>
+<tr>
+<td>GRIP_CMD</td>
+<td>RD2</td>
+<td>Monitors the gripper command</td>
+</tr>
+<tr>
+<td>OBJ_HELD</td>
+<td>RD3</td>
+<td>Receives object detection feedback</td>
+</tr>
+<tr>
+<td>ARM_IN_POS</td>
+<td>RD4</td>
+<td>Receives arm position feedback</td>
+</tr>
+<tr>
+<td>GRIP_FORCE</td>
+<td>RA1</td>
+<td>Reads analog grip force feedback</td>
+</tr>
+<tr>
+<td>Green LED</td>
+<td>RB2</td>
+<td>Operating status</td>
+</tr>
+<tr>
+<td>Red LED</td>
+<td>RB3</td>
+<td>Emergency stop indication</td>
+</tr>
+<tr>
+<td>Buzzer</td>
+<td>RC4</td>
+<td>PWM-based audible warning</td>
+</tr>
+<tr>
+<td>UART</td>
+<td>RF0/RF1</td>
+<td>PuTTY diagnostic monitoring</td>
 </tr>
 </tbody>
 </table>
+<p>The Revision B firmware uses a latched Start/Pause
+command with button debouncing and safe restart logic.</p>
+<p>UART monitoring has been successfully demonstrated.</p>
+<p>Buzzer operation and full team integration remain
+under verification.</p>
+<p><a href="https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/08-Microcontroller-Code/">User Controls &amp; Safety Firmware</a></p>
 <h2 id="communication-interface">Communication Interface</h2>
 <p>The three subsystems communicate through a proposed shared eight-pin parallel wiring harness. Each signal has one designated driver and one or more receivers. <a href="../09-Message%20Structure/">Message Structure</a> page.</p>
 <p>The manufactured Gripper PCB uses a single J2 eight-pin connector.</p>
