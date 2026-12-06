@@ -15,6 +15,24 @@ The signal definitions are provided on the Message Structure page, and the firmw
 Independent Gripper sensor and interface testing has been completed. Automatic servo operation and the complete pick-and-place sequence remain pending verification.
  Arrows between columns are changes on the 8-pin jumper-wire link; the exact signals are defined on the [Message Structure](09-Message%20Structure.md) page, and the firmware behind each box is described in the [Software Proposal](07-Software%20Proposal.md).
 
+ 
+The User Controls & Safety subsystem has
+also completed individual functional verification.
+
+Emergency-stop monitoring, Start/Pause control,
+speed adjustment, status indication, UART
+diagnostics, and team signal transmission
+and reception have been verified.
+
+The following User Controls & Safety state
+diagram documents the implemented operating
+states and safety behavior of the final
+Revision B firmware.
+
+Full three-board integration remains subject
+to separate team verification.
+
+
 ## Research Question
 
 How can three independent microcontrollers communicate through an eight-pin parallel interface to coordinate a safe and repeatable pick-and-place cycle?
@@ -28,6 +46,119 @@ The proposed sequence also includes safety checks, force feedback, and fault han
 
 ![Team 107 process diagram](image/Team107_Process_Diagram.png)
 **Figure 1:** Proposed process diagram for one complete pick-and-place cycle (click to enlarge). Automatic actuator movement, fault handling, and integrated safety responses remain pending verification.
+
+
+### User Controls & Safety — Operating State Diagram
+
+[![User Controls and Safety State Diagram](image/Team107_UserControls_State_Diagram.png)](image/Team107_UserControls_State_Diagram.png)
+
+**Figure 2:** Operating-state diagram of the
+User Controls & Safety subsystem using
+Firmware Revision B and PCB Revision A.1.
+
+The state diagram represents the implemented
+User board control logic independently of
+the proposed complete robotic arm sequence.
+
+#### Operating States
+
+| State | SAFE_OK | RUN_REQ | DAC Output | Green LED | Red LED |
+| --- | --- | --- | --- | --- | --- |
+| Initialization | 0 | 0 | 0 V | OFF | Startup warning |
+| Ready | 1 | 0 | Adjustable | Blinking | OFF |
+| Running | 1 | 1 | Adjustable | ON | OFF |
+| Paused | 1 | 0 | Adjustable | Blinking | OFF |
+| Emergency Stop | 0 | 0 | 0 V | OFF | ON |
+| ADC Fault | 0 | 0 | 0 V | OFF | ON |
+
+#### Initialization
+
+The microcontroller initializes its
+MCC-configured peripherals with SAFE_OK,
+RUN_REQ, and the DAC output set to zero.
+
+Safety permission is enabled after the
+emergency-stop input remains inactive
+for the configured recovery interval.
+
+The system does not automatically
+enter the running state.
+
+#### Start, Pause, and Resume
+
+The Start/Pause button uses active-low
+input detection, software debouncing,
+and a latched operating state.
+
+- A new Start press enables RUN_REQ
+  when safety conditions are satisfied.
+- A subsequent press disables RUN_REQ
+  and pauses the requested operation.
+- Another accepted press resumes operation.
+- Releasing the button is required
+  before another press can be accepted.
+
+The speed command remains adjustable
+during safe ready, running, and paused
+conditions.
+
+#### Emergency Stop
+
+Emergency-stop monitoring has priority
+over normal operating-state control.
+
+When an emergency-stop condition occurs,
+the User board:
+
+- Sets SAFE_OK to LOW.
+- Sets RUN_REQ to LOW.
+- Sets the DAC output to zero.
+- Clears the running state.
+- Resets partial cycle tracking.
+- Activates the warning indicators.
+
+After the emergency-stop input is released
+and the safety recovery interval is completed,
+the subsystem returns to the ready state.
+
+A new Start command is required to resume
+operation.
+
+#### ADC Fault Handling
+
+The firmware includes a bounded ADC
+conversion wait to prevent indefinite
+blocking.
+
+An ADC timeout causes the same stop
+commands as an emergency-stop condition.
+
+The ADC fault remains latched until
+the microcontroller is reset.
+
+#### Team Signal Monitoring
+
+The User board monitors GRIP_CMD,
+OBJ_HELD, ARM_IN_POS, and GRIP_FORCE
+through the J2 interface.
+
+The firmware uses object detection
+and arm position feedback to track
+the expected pick-and-place sequence.
+
+The diagnostic cycle counter is reset
+at the partial-sequence level when
+operation is paused or stopped.
+
+This counter is intended for diagnostic
+monitoring rather than independent
+actuator safety control.
+
+The state diagram describes the implemented
+User board firmware. Complete actuator
+responses must be verified during
+team-level integration.
+
 
 ## How to Read the Diagram
 
@@ -90,6 +221,53 @@ The following functions have passed independent bench testing:
 
 All eight Gripper team interface pins have passed individual bench testing.
 
+
+### Completed User Controls & Safety Verification
+
+The User Controls & Safety subsystem
+has successfully passed individual
+functional verification.
+
+| Function | Expected Behavior | Result |
+| --- | --- | --- |
+| Initialization | Safe startup output states | Implemented |
+| Emergency Stop | SAFE_OK and RUN_REQ disabled | Pass |
+| Start | RUN_REQ enabled when safe | Pass |
+| Pause | RUN_REQ disabled | Pass |
+| Resume | New Start/Pause command accepted | Pass |
+| Restart Prevention | New Start required after E-stop | Pass |
+| Speed Adjustment | Adjustable DAC speed reference | Pass |
+| Grip Force Monitoring | ADC feedback reception | Pass |
+| Status LEDs | Ready, running, and warning indication | Pass |
+| Digital Signal Transmission | SAFE_OK and RUN_REQ | Pass |
+| Digital Signal Reception | GRIP_CMD, OBJ_HELD, ARM_IN_POS | Pass |
+| Analog Signal Transmission | SPEED_SET | Pass |
+| Analog Signal Reception | GRIP_FORCE | Pass |
+| UART Diagnostics | Status monitoring through PuTTY | Pass |
+| Buzzer | Audible warning | Pass before JP1 damage |
+| ADC Timeout Handling | Latched firmware fault | Implemented; separate fault-injection test not documented |
+
+The User Controls & Safety subsystem
+successfully demonstrated digital and
+analog signal transmission and reception.
+
+The original ULN2003A buzzer driver
+successfully operated during hardware
+verification.
+
+Subsequent accidental physical damage
+to the JP1 connector affected the
+reliability of the buzzer connection.
+
+These results describe individual
+subsystem verification and do not
+establish complete three-board operation.
+
+For detailed hardware and firmware results,
+refer to the
+[User Controls & Safety Individual Datasheet](https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/).
+
+
 ### System Risks and Mitigation
 
 - Loss of the User board prevents normal operating and safety commands.
@@ -100,6 +278,35 @@ All eight Gripper team interface pins have passed individual bench testing.
 
 Independent subsystem testing, dedicated signal connections, accessible connectors, and debug indicators help reduce integration risks.
 
+
+#### User Controls & Safety Considerations
+
+The User board provides firmware-based
+emergency-stop monitoring and operating
+permission signals.
+
+Restart prevention has been implemented
+and verified at the subsystem level.
+
+The emergency-stop function is not an
+independent safety-rated hardware
+shutdown mechanism.
+
+The original buzzer connection was
+affected by accidental JP1 connector
+damage after successful functional
+verification.
+
+Future hardware improvements include
+a lower-profile solder jumper and
+an improved H-bridge buzzer driver.
+
+These improvements are documented
+separately as Hardware Version 2.0
+and are not part of the manufactured
+Revision A.1 PCB.
+
+
 ### Remaining Verification
 
 - Servo pulse timing and physical movement.
@@ -107,10 +314,23 @@ Independent subsystem testing, dedicated signal connections, accessible connecto
 - Force threshold calibration.
 - Electrical compatibility between subsystems.
 - Shared wiring harness operation.
-- Emergency stop and fault handling.
+- Integrated actuator emergency-stop response   and system-level fault handling.
 - Complete pick-and-place demonstration.
 
 
 ## Resources
 
 The diagram source (Mermaid `.mmd` file and exported PNG) is available as a [*Zip download*](image/Team107_Process_Diagram_source.zip). The `.mmd` file can be edited at [mermaid.live](https://mermaid.live).
+
+
+### User Controls & Safety Process Resources
+
+- [Operating State Diagram PNG](image/Team107_UserControls_State_Diagram.png)
+- [Editable Draw.io State Diagram](image/Team107_UserControls_State_Diagram.drawio)
+- [Complete State Diagram Source ZIP](image/Team107_UserControls_State_Diagram_source.zip)
+- [Final Revision B Firmware](https://github.com/idtrfmnhcw/idtrfmnhcw_EGR304_F26.github.io/blob/main/docs/08%20Microcontroller%20Code/Team107_Checkoff_RevB.c)
+- [User Controls & Safety Individual Datasheet](https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/)
+
+The editable state diagram can be opened
+using [Draw.io](https://app.diagrams.net/).
+
