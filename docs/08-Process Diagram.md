@@ -323,14 +323,13 @@ Revision A.1 PCB.
 The diagram source (Mermaid `.mmd` file and exported PNG) is available as a [*Zip download*](image/Team107_Process_Diagram_source.zip). The `.mmd` file can be edited at [mermaid.live](https://mermaid.live).
 
 
+
 ### User Controls & Safety Process Resources
 
-- [Operating State Diagram PNG](image/Team107_UserControls_State_Diagram.png)
-- [Editable Draw.io State Diagram](image/Team107_UserControls_State_Diagram.drawio)
-- [Complete State Diagram Source ZIP](image/Team107_UserControls_State_Diagram_source.zip)
-- [Final Revision B Firmware](https://github.com/idtrfmnhcw/idtrfmnhcw_EGR304_F26.github.io/blob/main/docs/08%20Microcontroller%20Code/Team107_Checkoff_RevB.c)
+- [View Operating State Diagram (PNG)](image/Team107_UserControls_State_Diagram.png)
+- [Download Editable Draw.io File](image/Team107_UserControls_State_Diagram.drawio)
+- [Download Complete Source Package (ZIP)](image/Team107_UserControls_State_Diagram_source.zip)
 - [User Controls & Safety Individual Datasheet](https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/)
 
-The editable state diagram can be opened
-using [Draw.io](https://app.diagrams.net/).
+
 
