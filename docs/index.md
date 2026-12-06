@@ -4,10 +4,10 @@ title: Home
 <center>
 <font size="8">Simple Educational Robotic Arm<br>
 <font size="5">Team 107<br>
-**Final Report: December 2026**<br>
+<b>Final Report: December 2026</b><br>
 Fall 2026<br>
 <font size="4">Arizona State University<br>
-**EGR 304**<br>
+<b>EGR 304</b><br>
 <font size="4">Zane Reynolds<br>
 
 </center>
