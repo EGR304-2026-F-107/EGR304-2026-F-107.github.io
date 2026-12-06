@@ -15,7 +15,7 @@
         <link rel="prev" href="../08-Process%20Diagram/">
       
       
-        <link rel="next" href="../Appendix/">
+        <link rel="next" href="../10-Reflection/">
       
       
       <link rel="icon" href="../static/logo304.png">
@@ -344,6 +344,57 @@
     
   
   Message Structure
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../10-Reflection/" class="md-tabs__link">
+        
+  
+    
+  
+  Reflection
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../11-Version-2/" class="md-tabs__link">
+        
+  
+    
+  
+  Version 2.0
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../12-Resources/" class="md-tabs__link">
+        
+  
+    
+  
+  Resources
 
       </a>
     </li>
@@ -726,6 +777,66 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../10-Reflection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reflection
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-Version-2/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Version 2.0
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-Resources/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Resources
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
       
@@ -906,10 +1017,10 @@
 <h2 id="introduction">Introduction</h2>
 <p>Team 107's robotic arm uses an eight-pin parallel communication interface rather than serial messages. Each signal has a dedicated wire and one designated driver.</p>
 <p>The interface connects the User Controls &amp; Safety, Arm Motion Control, and Gripper &amp; Object Handling subsystems.</p>
-<p>The manufactured Gripper PCB uses a single J2 eight-pin connector. A shared external wiring harness is proposed to replace the original daisy-chain arrangement.</p>
+<p>The manufactured Gripper PCB uses a single J2 eight-pin connector. In the final system the three team headers are wired pin-for-pin to a breadboard used as a shared eight-wire bus, replacing the original daisy-chain arrangement.</p>
 <p>The interface consists of five digital signals, two analog signals, and a common ground.</p>
-<p>This page defines the signal assignments, electrical requirements, and proposed communication sequence for a complete pick-and-place cycle.</p>
-<p>All eight Gripper interface pins have passed independent bench testing. Integrated communication and automatic actuator operation remain pending verification.
+<p>This page defines the signal assignments, the electrical rules, and the communication sequence used in the final system for a complete pick-and-place cycle.</p>
+<p>All eight Gripper interface pins passed independent bench testing, and the complete handshake between the three boards passed the Team System Verification.
  The <a href="../08-Process%20Diagram/">Process Diagram</a> shows the same cycle from each board's point of view.</p>
 <h2 id="signal-definitions">Signal Definitions</h2>
 <p>Each team interface signal has one designated driver and one or more receivers.</p>
@@ -1000,30 +1111,30 @@
 </tr>
 </tbody>
 </table>
-<p>The SPEED_SET signal has a proposed range of 0–3.3 V.</p>
+<p>The SPEED_SET signal has a range of 0–3.3 V. The User firmware limits its DAC so it stays below about 3.2 V, and the Arm board maps it to 35–100 % motor duty. 0 V means slowest, not stopped.</p>
 <p>The GRIP_FORCE signal has a measured range of approximately 0–3.2 V and is generated directly by the MCP6004 output through a 10 kOhm and 18 kOhm resistive voltage divider.</p>
 <p>The Gripper firmware reads all five incoming digital and analog control signals and updates OBJ_HELD using the force sensor measurements.</p>
-<p>The behavior of disconnected inputs must be verified before system integration.</p>
+<p>The Arm board has 10 kΩ pull-downs on SAFE_OK, RUN_REQ and OBJ_HELD, so a disconnected wire reads 0, which it treats as stop.</p>
 <h3 id="electrical-rules">Electrical Rules</h3>
 <ul>
 <li>Each team interface signal must have only one designated output driver.</li>
 <li>All three subsystems must share a common electrical ground through pin 8.</li>
-<li>Connector pin numbers and signal assignments must be verified before connecting the boards.</li>
+<li>Connector pin numbers and signal assignments are checked against the connection tables before the boards are connected.</li>
 <li>Wiring changes must be performed with subsystem power disconnected.</li>
 <li>The manufactured Gripper PCB operates from a regulated 5 V supply.</li>
 <li>The other subsystems were originally documented as operating with 3.3 V logic.</li>
-<li>Digital voltage compatibility and input thresholds must be verified before integration.</li>
-<li>Level-shifting circuitry may be required to safely connect 5 V and 3.3 V digital signals.</li>
-<li>Input pull-down resistors and disconnected-wire behavior must be verified on each manufactured PCB.</li>
+<li>The Gripper board's 5 V OBJ_HELD output reaches the 3.3 V boards through a <strong>1.3 kΩ series resistor</strong>, which limits the current into their input protection diodes to about 1 mA.</li>
+<li>The 3.3 V outputs of the Arm and User boards are read correctly by the Gripper board's 5 V inputs.</li>
+<li>Each signal is held as a level, never sent as a pulse. The Arm board debounces its inputs for 10 ms.</li>
 <li>Incorrect wiring or incompatible voltage levels may damage the microcontrollers.</li>
 <li>The GRIP_FORCE analog output is scaled to approximately 0–3.2 V through a resistive voltage divider.</li>
 </ul>
-<p>The Gripper interface has passed independent bench testing. The proposed shared wiring harness must not be connected until electrical compatibility has been confirmed.</p>
+<p>With these rules in place, the three boards were connected and verified together in the Team System Verification.</p>
 <h2 id="message-sequence">Message Sequence</h2>
 <p><a href="../image/Team107_Updated_Message_Sequence.png"><img alt="Updated Message Sequence" src="../image/Team107_Updated_Message_Sequence.png"></a></p>
-<p><strong>Figure 1:</strong> Updated proposed signal sequence for one complete pick-and-place cycle using the single J2 Gripper connector and proposed shared eight-pin wiring harness. Integrated operation and safety behavior remain pending verification.</p>
+<p><strong>Figure 1:</strong> Signal sequence for one complete pick-and-place cycle in the final system, using the single J2 Gripper connector and the shared eight-wire bus.</p>
 <h2 id="handshake-rules">Handshake Rules</h2>
-<p>The following rules describe the proposed integrated operating sequence.</p>
+<p>The following rules describe the final operating sequence, as implemented in each board's firmware.</p>
 <ol>
 <li>
 <p><strong>Safety permission:</strong> SAFE_OK must be HIGH before commanded actuator movement is permitted. A LOW signal requests the system to stop.</p>
@@ -1035,28 +1146,35 @@
 <p><strong>Arm control:</strong> The Arm board leads the pick-and-place sequence and is the designated driver of GRIP_CMD and ARM_IN_POS.</p>
 </li>
 <li>
-<p><strong>Gripper control:</strong> The proposed Gripper firmware closes or opens the claw according to GRIP_CMD when the arm is in position and operating conditions permit movement.</p>
+<p><strong>Gripper control:</strong> The Gripper firmware keeps the servo disabled until SAFE_OK, RUN_REQ, ARM_IN_POS and GRIP_CMD are all HIGH.</p>
+<ul>
+<li>It then closes the claw slowly while GRIP_CMD = 1 and ARM_IN_POS = 1, and opens it when GRIP_CMD = 0 at a position.</li>
+<li>It holds its position while ARM_IN_POS = 0 (arm travelling), or when SAFE_OK or RUN_REQ is LOW.</li>
+</ul>
 </li>
 <li>
-<p><strong>Force detection:</strong> The Gripper firmware averages 16 ADC samples from the FSR 402 sensor. OBJ_HELD becomes HIGH at 1500 ADC counts and returns LOW at or below 1300 ADC counts.</p>
+<p><strong>Force detection:</strong> The Gripper firmware averages 16 ADC samples from the FSR 402 sensor. OBJ_HELD becomes HIGH at 400 ADC counts and returns LOW at or below 300 ADC counts. These thresholds are in the final firmware; the proposal used 1500 / 1300.</p>
 </li>
 <li>
-<p><strong>Object handling:</strong> The Arm board waits for OBJ_HELD before carrying an object. Grip timeout and retry behavior remain pending implementation and verification.</p>
+<p><strong>Object handling:</strong> The Arm board waits for OBJ_HELD before carrying an object.</p>
+<ul>
+<li>If OBJ_HELD does not arrive within 3 s, it clears GRIP_CMD, waits 1 s and retries once, then goes to FAULT.</li>
+<li>While RUN_REQ = 0 these timeouts stop counting, because the gripper is holding still.</li>
+</ul>
 </li>
 <li>
 <p><strong>Force reporting:</strong> GRIP_FORCE continuously provides the conditioned sensor voltage through the hardware voltage divider.</p>
 </li>
 <li>
-<p><strong>Restart:</strong> Following a safety stop, restarting should require a deliberate Start command.</p>
+<p><strong>Restart:</strong> Following a safety stop, the User board clears RUN_REQ, and the Arm board waits for a new 0 → 1 edge on RUN_REQ, which is a deliberate Start press.</p>
 </li>
 <li>
 <p><strong>Analog signals:</strong> SPEED_SET provides the requested arm speed. GRIP_FORCE provides force sensor information to the User board. Neither analog signal should independently initiate movement.</p>
 </li>
 </ol>
-<p>The Gripper sensor readings, threshold logic, and individual interface signals have passed bench testing.</p>
-<p>Automatic actuator responses, timeout handling, and integrated safety behavior remain pending verification.</p>
+<p>The Gripper sensor readings, threshold logic and interface signals passed bench testing. The actuator responses, timeout handling and E-stop behavior were shown in the Team System Verification.</p>
 <h2 id="example-one-cycle-on-the-wires">Example: One Cycle on the Wires</h2>
-<p>The following table represents the proposed integrated communication sequence.</p>
+<p>The following table shows the communication sequence of the final system.</p>
 <table>
 <thead>
 <tr>
@@ -1145,17 +1263,17 @@
 </tbody>
 </table>
 <p>X indicates a signal state that is not specified in this example.</p>
-<p>This table describes the intended signal sequence rather than measured integrated system results.</p>
+<p>This is the sequence the three boards ran in the Team System Verification.</p>
 <h3 id="verification-status">Verification Status</h3>
 <ul>
 <li>All eight Gripper interface pins: independently tested.</li>
 <li>Grip detection and release thresholds: bench tested.</li>
 <li>GRIP_FORCE analog output: bench tested.</li>
-<li>Physical servo movement: pending.</li>
-<li>Automatic gripping and releasing: pending.</li>
-<li>Voltage compatibility: pending.</li>
-<li>Complete team handshake: pending.</li>
-<li>Emergency stop response: pending.</li>
+<li>Physical servo movement: verified. The servo first turned the wrong way because of how it was mounted on the claw.</li>
+<li>Automatic gripping and releasing: verified in the Team System Verification.</li>
+<li>Voltage compatibility: resolved with a 1.3 kΩ series resistor on OBJ_HELD.</li>
+<li>Complete team handshake: verified in the Team System Verification.</li>
+<li>Emergency stop response: verified. The arm motor stops and the gripper holds.</li>
 </ul>
 <h2 id="resources">Resources</h2>
 <ul>
@@ -1219,13 +1337,13 @@
         
         
           
-          <a href="../Appendix/" class="md-footer__link md-footer__link--next" aria-label="Next: Appendix">
+          <a href="../10-Reflection/" class="md-footer__link md-footer__link--next" aria-label="Next: Reflection">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Appendix
+                Reflection
               </div>
             </div>
             <div class="md-footer__button md-icon">

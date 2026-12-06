@@ -354,6 +354,57 @@
   
   
   
+    <li class="md-tabs__item">
+      <a href="../10-Reflection/" class="md-tabs__link">
+        
+  
+    
+  
+  Reflection
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../11-Version-2/" class="md-tabs__link">
+        
+  
+    
+  
+  Version 2.0
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../12-Resources/" class="md-tabs__link">
+        
+  
+    
+  
+  Resources
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
     
     
       <li class="md-tabs__item">
@@ -725,6 +776,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#final-design-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      Final Design Update
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#appendix" class="md-nav__link">
     <span class="md-ellipsis">
       Appendix
@@ -853,6 +913,66 @@
   
   <span class="md-ellipsis">
     Message Structure
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-Reflection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reflection
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-Version-2/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Version 2.0
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-Resources/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Resources
   </span>
   
 
@@ -1146,6 +1266,15 @@
   <a href="#how-the-user-needs-shaped-the-current-design" class="md-nav__link">
     <span class="md-ellipsis">
       How the User Needs Shaped the Current Design
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#final-design-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      Final Design Update
     </span>
   </a>
   
@@ -1661,6 +1790,65 @@ Need/Type</p>
 </tr>
 </tbody>
 </table>
+<h2 id="final-design-update">Final Design Update</h2>
+<p>After the Team System Verification, the needs above were checked against the system that was actually built:</p>
+<table>
+<thead>
+<tr>
+<th>Need category</th>
+<th>How the final system addresses it</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accuracy &amp; Repeatability</td>
+<td>The arm uses timed moves with equal pick and place times; there is no position sensor yet</td>
+<td>Partly met; position feedback is planned for <a href="../11-Version-2/">Version 2.0</a></td>
+</tr>
+<tr>
+<td>Gripper &amp; Object Handling</td>
+<td>The servo claw closes until the FSR 402 reaches its force threshold, then holds while the arm moves</td>
+<td>Met on the bench</td>
+</tr>
+<tr>
+<td>Programming &amp; Control</td>
+<td>Speed knob, Start/Pause, and named constants in each board's firmware</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Documentation &amp; Troubleshooting</td>
+<td>Debug LEDs and buttons, stand-alone test modes, test points, and the team and individual websites</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Education &amp; User Experience</td>
+<td>Simple controls with LED and buzzer feedback; every signal can be checked with a meter</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Sensors, Vision &amp; Expansion</td>
+<td>Spare-pin headers on the boards; vision was not attempted</td>
+<td>Partly met</td>
+</tr>
+<tr>
+<td>Safety</td>
+<td>E-stop stops the arm motor at once, the gripper holds, and restart needs a deliberate Start</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Assembly, Wiring &amp; Components</td>
+<td>The 8-pin link worked, but the final build used a breadboard and loose wires instead of a cable</td>
+<td>Partly met; a keyed cable is planned for <a href="../11-Version-2/">Version 2.0</a></td>
+</tr>
+<tr>
+<td>Cost &amp; Accessibility</td>
+<td>Common through-hole parts, with parts already in hand reused where possible</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table>
+<p>The biggest user-facing gap is the physical arm. The verification was done with the three boards on the bench, without an assembled arm structure.</p>
 <h2 id="appendix">Appendix</h2>
 <p>The full ranking spreadsheet is available as an <a href="../Appendix/Team107_User_Needs_Ranking.xlsx"><em>Excel download</em></a>. It has two sheets: all need statements with their category, meta need, type, rank and weight, and the category ranking with the weight scale.</p>
 

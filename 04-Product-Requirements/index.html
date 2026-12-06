@@ -354,6 +354,57 @@
   
   
   
+    <li class="md-tabs__item">
+      <a href="../10-Reflection/" class="md-tabs__link">
+        
+  
+    
+  
+  Reflection
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../11-Version-2/" class="md-tabs__link">
+        
+  
+    
+  
+  Version 2.0
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../12-Resources/" class="md-tabs__link">
+        
+  
+    
+  
+  Resources
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
     
     
       <li class="md-tabs__item">
@@ -714,6 +765,15 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#final-status-of-the-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      Final Status of the Requirements
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -814,6 +874,66 @@
   
   <span class="md-ellipsis">
     Message Structure
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-Reflection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reflection
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-Version-2/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Version 2.0
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-Resources/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Resources
   </span>
   
 
@@ -1079,6 +1199,15 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#final-status-of-the-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      Final Status of the Requirements
+    </span>
+  </a>
   
 </li>
       
@@ -1517,6 +1646,114 @@ Manufacturing considerations include:<br>
 </tr>
 </tbody>
 </table>
+<h2 id="final-status-of-the-requirements">Final Status of the Requirements</h2>
+<p>This table records how far each requirement was met by the final system, as shown in the Team System Verification. The verification was a bench demonstration of the three boards without an assembled arm structure, so the requirements that need a physical arm could not be tested.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Status</th>
+<th>Evidence or reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PR-01</td>
+<td>Partly met</td>
+<td>The full pick-and-place handshake (move, grip, carry, release, repeat) ran between the three boards; no physical arm was attached</td>
+</tr>
+<tr>
+<td>PR-02</td>
+<td>Not tested</td>
+<td>Needs an assembled arm and position feedback (<a href="../11-Version-2/">Version 2.0</a>)</td>
+</tr>
+<tr>
+<td>PR-03</td>
+<td>Partly met</td>
+<td>The gripper closed and stopped at the FSR force threshold; a full carry of a test object needs the arm structure</td>
+</tr>
+<tr>
+<td>PR-04</td>
+<td>Not tested</td>
+<td>Needs an assembled arm</td>
+</tr>
+<tr>
+<td>PR-05</td>
+<td>Partly met</td>
+<td>Motion times, speed range and force thresholds are named constants a user can change; no guided calibration procedure yet</td>
+</tr>
+<tr>
+<td>PR-06</td>
+<td>Not tested</td>
+<td>Needs an assembled arm</td>
+</tr>
+<tr>
+<td>PR-07</td>
+<td>Met</td>
+<td>The speed knob changes the arm speed, and move times are editable constants</td>
+</tr>
+<tr>
+<td>PR-08</td>
+<td>Met</td>
+<td>The gripper opens and closes on GRIP_CMD; it also has a stand-alone push-button test</td>
+</tr>
+<tr>
+<td>PR-09</td>
+<td>Partly met</td>
+<td>Setup steps are documented on the team and individual websites; not yet tested with a first-time user</td>
+</tr>
+<tr>
+<td>PR-10</td>
+<td>Met</td>
+<td>Three independent PCBs; the Curiosity Nanos plug into headers and can be replaced</td>
+</tr>
+<tr>
+<td>PR-11</td>
+<td>Met</td>
+<td>Spare-pin expansion headers, including analog-capable pins, are on the boards</td>
+</tr>
+<tr>
+<td>PR-12</td>
+<td>Met</td>
+<td>The E-stop drops SAFE_OK: the arm motor stops at once, the gripper holds, and restart needs a deliberate Start</td>
+</tr>
+<tr>
+<td>PR-13</td>
+<td>Not tested</td>
+<td>Needs an assembled arm base</td>
+</tr>
+<tr>
+<td>PR-14</td>
+<td>Met</td>
+<td>Each board's power budget checks its rails; the 5 V / 3.3 V signal mismatch was handled with a series resistor</td>
+</tr>
+<tr>
+<td>PR-15</td>
+<td>Partly met</td>
+<td>Debug LEDs, test modes and documentation are in place; not tested with a beginner</td>
+</tr>
+<tr>
+<td>PR-16</td>
+<td>Met</td>
+<td>Firmware constants (move time, speed range, thresholds) can be changed and reloaded over USB</td>
+</tr>
+<tr>
+<td>PR-17</td>
+<td>Met</td>
+<td>Parts already in hand were reused; each board's final BOM is on its datasheet</td>
+</tr>
+<tr>
+<td>PR-18</td>
+<td>Met</td>
+<td>Troubleshooting notes, test points and the stand-alone test modes are documented on the websites</td>
+</tr>
+</tbody>
+</table>
+<p>Two of the earlier answers changed in the final build:</p>
+<ul>
+<li><strong>Logic voltage (question 5):</strong> the Gripper board powers its PIC from 5 V; the other two boards use 3.3 V.</li>
+<li><strong>Control interface (question 10):</strong> the 8-pin link was wired through a breadboard, not with direct jumper wires.</li>
+</ul>
 
 
 

@@ -352,6 +352,57 @@
   
   
   
+    <li class="md-tabs__item">
+      <a href="10-Reflection/" class="md-tabs__link">
+        
+  
+    
+  
+  Reflection
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="11-Version-2/" class="md-tabs__link">
+        
+  
+    
+  
+  Version 2.0
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="12-Resources/" class="md-tabs__link">
+        
+  
+    
+  
+  Resources
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
     
     
       <li class="md-tabs__item">
@@ -470,6 +521,15 @@
   <a href="#project-summary" class="md-nav__link">
     <span class="md-ellipsis">
       Project Summary
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#final-system" class="md-nav__link">
+    <span class="md-ellipsis">
+      Final System
     </span>
   </a>
   
@@ -676,6 +736,66 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="10-Reflection/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Reflection
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="11-Version-2/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Version 2.0
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="12-Resources/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Resources
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
       
@@ -754,6 +874,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#final-system" class="md-nav__link">
+    <span class="md-ellipsis">
+      Final System
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#team-introduction" class="md-nav__link">
     <span class="md-ellipsis">
       Team Introduction
@@ -808,7 +937,7 @@
 <p></p><center>
 <font size="8">Simple Educational Robotic Arm<br>
 <font size="5">Team 107<br>
-<strong>Submission: Oct 30, 2026</strong><br>
+<strong>Final Report: December 2026</strong><br>
 Fall 2026<br>
 <font size="4">Arizona State University<br>
 <strong>EGR 304</strong><br>
@@ -818,6 +947,15 @@ Fall 2026<br>
 <blockquote>
 <p>Team 107 is building a <strong>Simple Educational Robotic Arm</strong>: a low-cost desktop arm that performs a repeatable pick-and-place sequence and is meant for students, educators and hobbyists who are learning robotics and embedded systems. The system is split into three boards, each built around its own PIC18F57Q43 Curiosity Nano and owned by one team member. The <strong>Arm Motion Control</strong> board drives the arm joint's 6 V gearmotor through a FAN8100N H-bridge and reports when the arm is in position. The <strong>Gripper &amp; Object Handling</strong> board opens and closes a servo gripper and senses grip force with an FSR 402. The <strong>User Controls &amp; Safety</strong> board reads the emergency stop, start/pause button and speed knob, and shows the system state with LEDs and a buzzer. The boards share eight signals over a daisy-chained 8-pin jumper-wire link (SAFE_OK, RUN_REQ, GRIP_CMD, OBJ_HELD, ARM_IN_POS, SPEED_SET, GRIP_FORCE and GND), so each board can be built, tested and replaced on its own while the safety signal from the User board can stop all motion at any time.</p>
 </blockquote>
+<h2 id="final-system">Final System</h2>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="image/final/Team107_System_Verification.jpg" data-desc-position="bottom"><img alt="Team 107 system during the Team System Verification" src="image/final/Team107_System_Verification.jpg"></a>
+<strong>Figure 1:</strong> The final system: the three Team 107 boards connected through the eight-signal team link during the Team System Verification.</p>
+<p>All three subsystems were manufactured, assembled and tested on their own, and then verified together in the Team System Verification:</p>
+<ul>
+<li>Start, Pause and the E-stop on the User board controlled the Arm board's motor.</li>
+<li>The Arm board's GRIP_CMD and ARM_IN_POS signals drove the Gripper board's servo.</li>
+<li>The Gripper board's force sensor reported OBJ_HELD back to the other boards.</li>
+</ul>
 <h2 id="team-introduction">Team Introduction</h2>
 <p>We are Team 107. This website documents how the robotic arm was designed: the user needs and product requirements, the design ideation and concept selection, the team block diagram, the software proposal and the signal structure between the three boards. Each team member's individual datasheet covers the detailed design of their own board which including component selection, schematic, bill of materials and power budget.</p>
 <h2 id="team-members-and-individual-datasheets">Team Members and Individual Datasheets</h2>
@@ -887,6 +1025,18 @@ Fall 2026<br>
 <tr>
 <td><a href="09-Message%20Structure/">Message Structure</a></td>
 <td>The eight team-link signals, who drives them and the handshake between boards</td>
+</tr>
+<tr>
+<td><a href="10-Reflection/">Reflection</a></td>
+<td>Top 10 lessons learned and top 5 recommendations for future students</td>
+</tr>
+<tr>
+<td><a href="11-Version-2/">Version 2.0</a></td>
+<td>What a second version of the whole system should change, and why</td>
+</tr>
+<tr>
+<td><a href="12-Resources/">Resources</a></td>
+<td>Final photos, code links and the source files for every team diagram</td>
 </tr>
 </tbody>
 </table></font></font></font></font>
