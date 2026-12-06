@@ -480,3 +480,13 @@ The final design deviates from the ideation in three places:
 * **Boards talk over eight parallel signals, not a serial protocol.** Early ideas included PC and serial command interfaces. The team chose an 8-pin parallel link with one jumper wire per signal because it can be checked with a multimeter or LED, needs no protocol code to bring up, and keeps the safety signal independent of firmware. See [Message Structure](09-Message%20Structure.md).
 
 The updated design is shown in the [Team Block Diagram](06-team-block-diagram.md).
+
+**Final build:** the three boards and the eight-signal link were built and passed the Team System Verification. Two details changed from the concept:
+
+* **Link wiring:** the link was wired through a breadboard, because no common cable fitted all three boards.
+* **Physical arm:** the arm was demonstrated as three boards on the bench, without an assembled arm structure. The structure is planned for [Version 2.0](11-Version-2.md).
+
+## Resources
+
+* All figures from the idea generation and concept steps: [*Zip download*](image/Team107_Design_Ideation_Figures.zip)
+* The concept visuals were made as raster images, so no CAD, vector or PowerPoint source files exist for them.

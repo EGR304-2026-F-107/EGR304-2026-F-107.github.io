@@ -28,12 +28,12 @@ Each board first passed its own Hardware Verification. The three boards then pas
 
 [![Updated Team Block Diagram](image/Team107_Updated_Block_Diagram.png)](image/Team107_Updated_Block_Diagram.png)
 
-**Figure 1:** Updated Team 107 block diagram showing the single-connector gripper subsystem and proposed shared eight-pin team interface.
+**Figure 1:** Final Team 107 block diagram. The Gripper subsystem has a single connector; the three team headers share an eight-wire bus, built on a breadboard in the final system, with a 1.3 kΩ series resistor on OBJ_HELD.
 
 
 ## Team Connection Tables
 
-The updated system uses a proposed shared eight-pin wiring harness to connect the Arm Motion Control, Gripper & Object Handling, and User Controls & Safety subsystems.
+The final system uses a shared eight-wire bus to connect the Arm Motion Control, Gripper & Object Handling, and User Controls & Safety subsystems. In the final build the bus is a breadboard with one row per signal.
 
 Each subsystem uses one team interface connector. The Gripper board uses J2, eliminating the original second connector and internal pass-through arrangement. Corresponding signals will be connected through the external wiring harness.
 

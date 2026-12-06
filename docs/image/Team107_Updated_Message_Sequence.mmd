@@ -2,7 +2,7 @@ sequenceDiagram
     participant U as User Controls & Safety
     participant A as Arm Motion Control
     participant G as Gripper & Object Handling
-    Note over U,G: Proposed shared harness; verify 3.3 V / 5 V compatibility before connection
+    Note over U,G: Shared 8-wire bus on a breadboard, 1.3 kOhm series resistor on OBJ_HELD from the 5 V Gripper
     U->>A: SAFE_OK = 1 (pin 1)
     U->>G: SAFE_OK = 1 (pin 1)
     U->>A: SPEED_SET (pin 6, nominal 0–3.3 V)
@@ -10,20 +10,20 @@ sequenceDiagram
     U->>A: RUN_REQ = 1 (pin 2)
     U->>G: RUN_REQ = 1 (pin 2)
     Note over A: Move to PICK
-    A->>G: ARM_IN_POS = 1; GRIP_CMD = 1
+    A->>G: ARM_IN_POS = 1, GRIP_CMD = 1
     A->>U: ARM_IN_POS = 1 (pin 5)
-    Note over G: Close; average 16 ADC samples; threshold ≥ 1500
+    Note over G: Close, average 16 ADC samples, threshold ≥ 400
     G->>A: OBJ_HELD = 1 (pin 4)
     G->>U: OBJ_HELD = 1 (pin 4)
     G->>U: GRIP_FORCE (pin 7, continuous hardware voltage 0–3.2 V)
-    A->>G: ARM_IN_POS = 0; hold grip while carrying
+    A->>G: ARM_IN_POS = 0, hold grip while carrying
     A->>U: ARM_IN_POS = 0 (pin 5)
     Note over A: Move to PLACE
-    A->>G: ARM_IN_POS = 1; GRIP_CMD = 0
+    A->>G: ARM_IN_POS = 1, GRIP_CMD = 0
     A->>U: ARM_IN_POS = 1 (pin 5)
-    Note over G: Open; release threshold ≤ 1300
+    Note over G: Open, release threshold ≤ 300
     G->>A: OBJ_HELD = 0
-    G->>U: OBJ_HELD = 0; count cycle with ARM_IN_POS
+    G->>U: OBJ_HELD = 0, count cycle with ARM_IN_POS
     U->>A: SAFE_OK = 0: stop request at any time
     U->>G: SAFE_OK = 0: stop request at any time
-    Note over U,G: Proposed stop and deliberate restart; integrated behavior unverified
+    Note over U,G: Stop, then deliberate restart with a new Start press, verified in the Team System Verification
