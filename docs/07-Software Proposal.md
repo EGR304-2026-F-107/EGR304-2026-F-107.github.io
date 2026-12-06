@@ -231,37 +231,229 @@ The manufactured Gripper PCB uses an external 9 V DC supply and an L7805 regulat
 All eight team interface pins have passed independent bench testing. The servo control sequence and integrated safety behavior remain pending verification.
 
 
+
 ### Subsystem 3: User Controls & Safety (Dunyue Yang)
 
-The User Controls & Safety board provides user commands,
-safety monitoring, speed adjustment, and system feedback.
+The User Controls & Safety subsystem provides
+user commands, emergency-stop monitoring,
+speed adjustment, operating status indication,
+and team communication.
+
+The final application firmware is Revision B,
+developed using MPLAB X, XC8, and MCC Melody
+for the PIC18F57Q43 Curiosity Nano.
+
+#### Final Firmware Configuration
+
+| Parameter | Configuration |
+| --- | --- |
+| Microcontroller | PIC18F57Q43 |
+| Firmware | Revision B |
+| Application Mode | TEST_MODE 3 |
+| System Clock | 64 MHz |
+| ADC Resolution | 12-bit |
+| DAC Resolution | 8-bit |
+| Buzzer PWM | 4 kHz |
+| UART Baud Rate | 9600 |
+| UART Configuration | 8N1 |
+| Communication | Parallel J2 Interface |
+
+#### Final Pin Assignment
 
 | Function | PIC Pin | Firmware Behavior |
-|---|---|---|
+| --- | --- | --- |
 | Emergency Stop | RB0 | Disables SAFE_OK and RUN_REQ |
 | Start/Pause | RB1 | Toggles the operating request |
-| Speed Knob | RA0 | Reads the speed request using ADC |
-| Speed Command | RA2 | Generates the analog speed reference |
-| SAFE_OK | RD0 | Sends safety permission |
-| RUN_REQ | RD1 | Sends the operating request |
-| GRIP_CMD | RD2 | Monitors the gripper command |
-| OBJ_HELD | RD3 | Receives object detection feedback |
-| ARM_IN_POS | RD4 | Receives arm position feedback |
-| GRIP_FORCE | RA1 | Reads analog grip force feedback |
-| Green LED | RB2 | Operating status |
-| Red LED | RB3 | Emergency stop indication |
+| Speed Knob | RA0 | ADC speed request input |
+| Speed Command | RA2 | DAC analog speed reference |
+| SAFE_OK | RD0 | Safety permission output |
+| RUN_REQ | RD1 | Operating request output |
+| GRIP_CMD | RD2 | Gripper command monitoring |
+| OBJ_HELD | RD3 | Object detection feedback |
+| ARM_IN_POS | RD4 | Arm position feedback |
+| GRIP_FORCE | RA1 | Analog grip force feedback |
+| Green LED | RB2 | Ready and running indication |
+| Red LED | RB3 | Safety warning indication |
 | Buzzer | RC4 | PWM-based audible warning |
-| UART | RF0/RF1 | PuTTY diagnostic monitoring |
+| Debug Switch | RE0 | Debug input |
+| Debug LED | RF2 | Debug indication |
+| UART TX | RF0 | Diagnostic transmission |
+| UART RX | RF1 | UART receive connection |
 
-The Revision B firmware uses a latched Start/Pause
-command with button debouncing and safe restart logic.
+#### Firmware Flowchart
 
-UART monitoring has been successfully demonstrated.
+[![User Controls and Safety Firmware Flowchart](image/Team107_UserControls_Firmware_Flowchart.png)](image/Team107_UserControls_Firmware_Flowchart.png)
 
-Buzzer operation and full team integration remain
-under verification.
+**Figure:** Final Revision B firmware
+architecture showing the main polling loop,
+emergency-stop handling, analog signal
+processing, team communication, and
+UART diagnostics.
 
-[User Controls & Safety Firmware](https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/08-Microcontroller-Code/)
+#### Safety and Operating-State Control
+
+The firmware repeatedly checks the raw
+emergency-stop input before and after
+peripheral operations.
+
+When an emergency-stop condition or ADC
+fault occurs, the firmware performs the
+following actions:
+
+- Set SAFE_OK to LOW.
+- Set RUN_REQ to LOW.
+- Set the DAC output to zero.
+- Clear the running state.
+- Reset the partial cycle-tracking state.
+- Activate the warning indicators.
+
+The Start/Pause button uses debounced
+short-press detection and a latched
+operating state.
+
+Following emergency-stop release, the
+system returns to a ready state and
+requires a new Start command.
+
+An ADC timeout fault remains latched
+until the microcontroller is reset.
+
+The emergency-stop function provides
+firmware-based monitoring and stop
+commands. It is not an independent
+safety-rated hardware shutdown system.
+
+#### Operating States
+
+| State | SAFE_OK | RUN_REQ | Green LED | Red LED |
+| --- | --- | --- | --- | --- |
+| Ready | 1 | 0 | Blinking | OFF |
+| Running | 1 | 1 | ON | OFF |
+| Paused | 1 | 0 | Blinking | OFF |
+| Emergency Stop | 0 | 0 | OFF | ON |
+| ADC Fault | 0 | 0 | OFF | ON |
+
+#### Analog Speed Control
+
+The potentiometer voltage is measured
+using the 12-bit ADC on RA0.
+
+The firmware converts the ADC reading
+to an 8-bit DAC command on RA2.
+
+The maximum DAC code is limited to 163.
+
+Using the nominal 5 V DAC reference:
+
+$$
+V_{DAC,max}=\frac{163}{256}(5)
+=3.184\text{ V}
+$$
+
+This provides a nominal margin below
+the agreed 3.3 V analog speed limit.
+
+The speed command remains adjustable
+during safe idle and paused conditions.
+
+The DAC output is forced to zero
+during emergency-stop and ADC-fault
+conditions.
+
+Actual output voltage must be confirmed
+under the intended electrical load.
+
+#### Team Communication
+
+The User Controls & Safety subsystem
+transmits three operating signals and
+receives four feedback signals through J2.
+
+| Signal | Direction | Function |
+| --- | --- | --- |
+| SAFE_OK | Output | Safety permission |
+| RUN_REQ | Output | Start/Pause request |
+| SPEED_SET | Analog Output | Speed reference |
+| GRIP_CMD | Input | Gripper command monitoring |
+| OBJ_HELD | Input | Object detection |
+| ARM_IN_POS | Input | Arm position feedback |
+| GRIP_FORCE | Analog Input | Grip force monitoring |
+| GND | Reference | Common ground |
+
+The subsystem successfully demonstrated
+digital and analog signal transmission
+and reception during functional
+verification.
+
+The firmware also monitors the object
+and arm-position signals to maintain
+a diagnostic cycle counter.
+
+#### UART Diagnostics
+
+UART1 communication uses the Curiosity
+Nano USB CDC interface and PuTTY.
+
+The diagnostic output includes:
+
+- Emergency-stop status.
+- Start/Pause status.
+- SAFE_OK and RUN_REQ.
+- Potentiometer ADC readings.
+- DAC output values.
+- Team communication signals.
+- Grip force measurements.
+- Cycle counter.
+- ADC fault status.
+- Firmware events.
+
+UART monitoring was successfully
+demonstrated during subsystem testing.
+
+#### Functional Verification
+
+| Test | Result |
+| --- | --- |
+| Emergency Stop | Pass |
+| Start/Pause Control | Pass |
+| Restart Prevention | Pass |
+| ADC and DAC | Pass |
+| Speed Adjustment | Pass |
+| Status LEDs | Pass |
+| Digital Signal Transmission | Pass |
+| Digital Signal Reception | Pass |
+| Analog Signal Transmission | Pass |
+| Analog Signal Reception | Pass |
+| UART Monitoring | Pass |
+| Buzzer Operation | Pass before JP1 damage |
+
+The original ULN2003A buzzer circuit
+successfully generated audible warnings
+during functional verification.
+
+The JP1 connector was subsequently
+damaged by accidental physical impact,
+affecting the reliability of the
+buzzer connection.
+
+The User Controls & Safety subsystem
+has passed individual functional
+verification and demonstrated
+team signal exchange.
+
+Complete three-board operation and
+integrated actuator safety responses
+require separate system-level verification.
+
+#### Firmware Resources
+
+- [User Controls & Safety Individual Datasheet](https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/)
+- [Final Revision B Firmware](https://github.com/idtrfmnhcw/idtrfmnhcw_EGR304_F26.github.io/blob/main/docs/08%20Microcontroller%20Code/Team107_Checkoff_RevB.c)
+- [Complete MPLAB X Project ZIP](https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/08%20Microcontroller%20Code/Team107_UserControls_Final.zip)
+- [Firmware Flowchart PNG](image/Team107_UserControls_Firmware_Flowchart.png)
+- [Editable Draw.io Source](image/Team107_UserControls_Firmware_Flowchart.drawio)
+- [Complete Flowchart Source ZIP](image/Team107_UserControls_Firmware_Flowchart_source.zip)
+
 
 
 ## Communication Interface
@@ -270,11 +462,12 @@ The three subsystems communicate through a proposed shared eight-pin parallel wi
 
 The manufactured Gripper PCB uses a single J2 eight-pin connector.
 
+
 | Pin | Signal | Driver | Receiver(s) | Signal Type |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 1 | SAFE_OK | User | Arm, Gripper | Digital |
 | 2 | RUN_REQ | User | Arm, Gripper | Digital |
-| 3 | GRIP_CMD | Arm | Gripper | Digital |
+| 3 | GRIP_CMD | Arm | Gripper, User | Digital |
 | 4 | OBJ_HELD | Gripper | Arm, User | Digital |
 | 5 | ARM_IN_POS | Arm | Gripper, User | Digital |
 | 6 | SPEED_SET | User | Arm, Gripper | Analog |
@@ -289,7 +482,7 @@ The GRIP_FORCE output uses a 10 kOhm and 18 kOhm resistive voltage divider to pr
 
 Digital voltage compatibility, input thresholds, and fail-safe behavior must be verified before connecting the three boards. Level-shifting circuitry may be required.
 
-All eight Gripper interface pins have passed independent bench testing. Communication between the three physical boards remains pending verification.
+ The Gripper interface has passed independent bench testing.  The User Controls & Safety subsystem has also passed functional verification of its digital and analog signal transmission and reception.  The User board generates a software-limited SPEED_SET analog output with a nominal maximum voltage of approximately 3.184 V.  Full electrical compatibility, disconnected-wire behavior, and complete three-board operation require integrated system verification.
 
 
 ## Software Design Decision-Making
@@ -351,12 +544,15 @@ A future encoder or position sensor could improve positioning accuracy without r
 | PR-01 Pick-and-place sequence | Proposed ARM_IN_POS, GRIP_CMD, and OBJ_HELD handshake coordinates the operating sequence. |
 | PR-02 / PR-04 Repeatable, stable motion | PWM control and programmed movement times support repeatable arm movement. |
 | PR-03 / PR-08 Gripper control | FSR 402 feedback, ADC averaging, and grip detection thresholds support force-based servo control. |
-| PR-07 / PR-16 Programmable movement | Adjustable movement times, speed requests, servo pulse widths, and force thresholds support programmable operation. |
-| PR-12 Stop robotic motion | SAFE_OK provides the intended safety command. Integrated stopping behavior remains pending verification. |
-| PR-15 Beginner accessibility | MCC-generated drivers, organized firmware functions, and dedicated subsystem responsibilities simplify development. |
-| PR-18 Troubleshooting | Debug LEDs, accessible connectors, and individual signal testing support hardware and software troubleshooting. |
+| PR-07 / PR-16 Programmable movement | Adjustable speed commands, programmed movement times, servo pulse widths, and force thresholds support programmable operation. |
+| PR-12 Stop robotic motion | The User board has verified emergency-stop detection, SAFE_OK and RUN_REQ shutdown, and restart prevention. Integrated actuator stopping remains to be verified. |
+| PR-15 Beginner accessibility | Physical Start/Pause controls, speed adjustment, status LEDs, and organized firmware support accessible operation. |
+| PR-18 Troubleshooting | UART diagnostics, debug LEDs, accessible connectors, and subsystem signal testing support troubleshooting. |
 
-Independent Gripper sensor and interface testing supports these requirements. Full compliance will be evaluated during integrated system testing.
+
+Independent Gripper and User Controls& Safety subsystem testing supportsthese requirements.
+
+Full product compliance requiresintegrated robotic arm testing.
 
 ## Software Development Status
 
@@ -382,3 +578,54 @@ Independent Gripper sensor and interface testing supports these requirements. Fu
 - Timer1 servo pulse generation code configuration.
 
 The Gripper subsystem has successfully passed independent sensor and team interface bench testing. The complete robotic arm operating sequence remains pending integration and verification.
+
+
+### Completed User Controls & Safety Firmware and Testing
+
+- MCC peripheral configuration.
+- Successful MPLAB X firmware compilation.
+- Microcontroller programming.
+- Final Revision B application firmware.
+- Emergency-stop detection and response.
+- Debounced Start/Pause button operation.
+- Latched operating-state control.
+- Restart prevention after emergency stop.
+- 12-bit ADC input operation.
+- 8-bit DAC speed command generation.
+- Potentiometer speed adjustment.
+- Grip force feedback reception.
+- Green, red, and debug LED operation.
+- 4 kHz PWM buzzer configuration.
+- SAFE_OK digital output verification.
+- RUN_REQ digital output verification.
+- SPEED_SET analog output verification.
+- GRIP_CMD digital input verification.
+- OBJ_HELD digital input verification.
+- ARM_IN_POS digital input verification.
+- GRIP_FORCE analog input verification.
+- UART diagnostic monitoring.
+- J2 team signal transmission and reception.
+
+The original buzzer circuit passed
+functional testing before accidental
+physical damage to the JP1 connector.
+
+### Remaining System-Level Verification
+
+- Electrical compatibility between subsystems.
+- Complete shared wiring harness operation.
+- Integrated actuator stopping behavior.
+- Complete pick-and-place sequence.
+- Fault recovery across all three subsystems.
+- Quantitative system performance measurements.
+
+The completed subsystem tests provide
+the foundation for final system integration.
+
+### User Controls & Safety Design Resources
+
+- [Individual Final Report](https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/)
+- [Firmware Flowchart](image/Team107_UserControls_Firmware_Flowchart.png)
+- [Editable Draw.io File](image/Team107_UserControls_Firmware_Flowchart.drawio)
+- [Firmware Flowchart Source Package](image/Team107_UserControls_Firmware_Flowchart_source.zip)
+
