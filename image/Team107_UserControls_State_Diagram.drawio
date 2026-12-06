@@ -1,0 +1,125 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="26.0.0" type="device">
+  <diagram id="team107-user-states" name="User Controls Rev B states">
+    <mxGraphModel dx="1440" dy="810" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="810" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Team 107 | User Controls &amp;amp; Safety — Operating States" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=31;fontColor=#22354C;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1360" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="PCB Rev A.1  •  Firmware Rev B  •  TEST_MODE 3  •  User-board control only" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontColor=#64748B;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="72" width="1360" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="normal" value="" style="rounded=1;arcSize=3;fillColor=#F5F8FC;strokeColor=#CEDBE8;strokeWidth=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="115" width="760" height="570" as="geometry" />
+        </mxCell>
+        <mxCell id="safety" value="" style="rounded=1;arcSize=3;fillColor=#FFF7F6;strokeColor=#E9CDCA;strokeWidth=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="115" width="580" height="570" as="geometry" />
+        </mxCell>
+        <mxCell id="normalhead" value="NORMAL OPERATION" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#3975B6;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="64" y="130" width="710" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="safehead" value="SAFETY OVERRIDE — PRIORITY IN EVERY STATE" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#B83C3C;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="844" y="130" width="532" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="init" value="&lt;b&gt;&lt;font style=&quot;font-size:20px&quot;&gt;A · Startup / safety recovery&lt;/font&gt;&lt;/b&gt;&lt;br&gt;SAFE_OK = 0   |   RUN_REQ = 0&lt;br&gt;DAC = 0; wait for safe-release filter" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E7EEF8;strokeColor=#3975B6;strokeWidth=2;fontColor=#22354C;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="200" y="178" width="440" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="ready" value="&lt;b&gt;&lt;font style=&quot;font-size:20px&quot;&gt;Ready / Paused&lt;/font&gt;&lt;/b&gt;&lt;br&gt;SAFE_OK = 1&lt;br&gt;RUN_REQ = 0&lt;br&gt;Green LED blinking&lt;br&gt;DAC speed adjustable" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E7EEF8;strokeColor=#3975B6;strokeWidth=2;fontColor=#22354C;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="66" y="360" width="265" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="run" value="&lt;b&gt;&lt;font style=&quot;font-size:20px&quot;&gt;Running&lt;/font&gt;&lt;/b&gt;&lt;br&gt;SAFE_OK = 1&lt;br&gt;RUN_REQ = 1&lt;br&gt;Green LED ON&lt;br&gt;DAC speed adjustable" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E7F4EC;strokeColor=#39775B;strokeWidth=2;fontColor=#22354C;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="508" y="360" width="265" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3975B6;exitX=0.22727272727272727;exitY=1.0;entryX=0.4981132075471698;entryY=0.0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="init" target="ready">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="300" y="312" />
+              <mxPoint x="198" y="312" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="el1" value="E-stop clear for 30 polling ticks&lt;br&gt;No ADC fault; fresh Start required" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#3975B6;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="320" y="284" width="440" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#39775B;exitX=1.0;exitY=0.26666666666666666;entryX=0.0;entryY=0.26666666666666666;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="ready" target="run">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="el2" value="New Start / Resume" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#39775B;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="336" y="369" width="166" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#3975B6;exitX=0.0;exitY=0.7266666666666667;entryX=1.0;entryY=0.7266666666666667;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="run" target="ready">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="el3" value="New Pause press" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#3975B6;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="338" y="437" width="164" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="normalnote" value="&lt;b&gt;&lt;font style=&quot;font-size:18px&quot;&gt;Button acceptance / cycle tracking&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Active-low SW2; one accepted press toggles RUN_REQ.&lt;br&gt;Stable press: 8 ticks; stable release: 15 ticks to rearm.&lt;br&gt;Pause / stop resets the partial diagnostic cycle." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C6D5E3;strokeWidth=2;fontColor=#22354C;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="65" y="550" width="710" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="any" value="&lt;b&gt;&lt;font style=&quot;font-size:20px&quot;&gt;Continuous safety check&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Raw E-stop assertion or latched ADC fault" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FDE8E5;strokeColor=#B83C3C;strokeWidth=2;fontColor=#22354C;fontFamily=Arial;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="850" y="178" width="520" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="estop" value="&lt;b&gt;&lt;font style=&quot;font-size:19px&quot;&gt;Emergency Stop&lt;/font&gt;&lt;/b&gt;&lt;br&gt;SAFE_OK = RUN_REQ = 0&lt;br&gt;DAC = 0; running cleared&lt;br&gt;Red LED ON; buzzer&lt;br&gt;commanded ON" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FDE8E5;strokeColor=#B83C3C;strokeWidth=2;fontColor=#22354C;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="842" y="312" width="252" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="fault" value="&lt;b&gt;&lt;font style=&quot;font-size:19px&quot;&gt;ADC Fault&lt;/font&gt;&lt;/b&gt;&lt;br&gt;SAFE_OK = RUN_REQ = 0&lt;br&gt;DAC = 0; running cleared&lt;br&gt;Red LED ON; buzzer&lt;br&gt;commanded ON" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FDE8E5;strokeColor=#B83C3C;strokeWidth=2;fontColor=#22354C;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1126" y="312" width="252" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#B83C3C;exitX=0.25;exitY=1.0;entryX=0.5;entryY=0.0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="any" target="estop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="980" y="282" />
+              <mxPoint x="968" y="282" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#B83C3C;exitX=0.75;exitY=1.0;entryX=0.5;entryY=0.0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="any" target="fault">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1240" y="282" />
+              <mxPoint x="1252" y="282" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sl1" value="E-stop active" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#B83C3C;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="846" y="260" width="125" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="sl2" value="ADC timeout" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#B83C3C;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1255" y="260" width="120" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="estoprecover" value="&lt;b&gt;&lt;font style=&quot;font-size:17px&quot;&gt;E-stop released&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Return to A&lt;br&gt;No automatic restart&lt;br&gt;if no ADC fault" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D7B8B5;strokeWidth=2;fontColor=#22354C;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="842" y="528" width="252" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="faultrecover" value="&lt;b&gt;&lt;font style=&quot;font-size:17px&quot;&gt;MCU reset required&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Fault remains latched&lt;br&gt;until reset; then A" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D7B8B5;strokeWidth=2;fontColor=#22354C;fontFamily=Arial;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1126" y="528" width="252" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#B83C3C;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="estop" target="estoprecover">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#B83C3C;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="fault" target="faultrecover">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sl3" value="Release&lt;br&gt;E-stop" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#B83C3C;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="843" y="475" width="120" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="sl4" value="Reset&lt;br&gt;MCU" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontColor=#B83C3C;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1256" y="475" width="115" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="ref" value="A = Startup / safety recovery (left panel)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#64748B;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="847" y="647" width="520" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="note" value="" style="rounded=1;arcSize=3;fillColor=#F0F3F6;strokeColor=#D7DEE6;strokeWidth=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="705" width="1360" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="note1" value="Scope: verified User-board command behavior; no claim of integrated actuator stopping." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontColor=#22354C;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="716" width="1320" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="note2" value="Polling ticks are approximate, not certified response times. Buzzer passed before physical JP1 damage; firmware still commands the alarm." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#64748B;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="745" width="1320" height="23" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
