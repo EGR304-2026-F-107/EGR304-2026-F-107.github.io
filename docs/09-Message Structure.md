@@ -8,13 +8,13 @@ Team 107's robotic arm uses an eight-pin parallel communication interface rather
 
 The interface connects the User Controls & Safety, Arm Motion Control, and Gripper & Object Handling subsystems.
 
-The manufactured Gripper PCB uses a single J2 eight-pin connector. A shared external wiring harness is proposed to replace the original daisy-chain arrangement.
+The manufactured Gripper PCB uses a single J2 eight-pin connector. In the final system the three team headers are wired pin-for-pin to a breadboard used as a shared eight-wire bus, replacing the original daisy-chain arrangement.
 
 The interface consists of five digital signals, two analog signals, and a common ground.
 
-This page defines the signal assignments, electrical requirements, and proposed communication sequence for a complete pick-and-place cycle.
+This page defines the signal assignments, the electrical rules, and the communication sequence used in the final system for a complete pick-and-place cycle.
 
-All eight Gripper interface pins have passed independent bench testing. Integrated communication and automatic actuator operation remain pending verification.
+All eight Gripper interface pins passed independent bench testing, and the complete handshake between the three boards passed the Team System Verification.
  The [Process Diagram](08-Process%20Diagram.md) shows the same cycle from each board's point of view.
 
 ## Signal Definitions
@@ -32,41 +32,41 @@ Each team interface signal has one designated driver and one or more receivers.
 | 7 | GRIP_FORCE | Analog | Gripper voltage divider | User RA1 | Higher sensor reading | Lower sensor reading |
 | 8 | GND | Ground | Common ground | All subsystems | Common electrical reference | Common electrical reference |
 
-The SPEED_SET signal has a proposed range of 0–3.3 V.
+The SPEED_SET signal has a range of 0–3.3 V. The User firmware limits its DAC so it stays below about 3.2 V, and the Arm board maps it to 35–100 % motor duty. 0 V means slowest, not stopped.
 
 The GRIP_FORCE signal has a measured range of approximately 0–3.2 V and is generated directly by the MCP6004 output through a 10 kOhm and 18 kOhm resistive voltage divider.
 
 The Gripper firmware reads all five incoming digital and analog control signals and updates OBJ_HELD using the force sensor measurements.
 
-The behavior of disconnected inputs must be verified before system integration.
+The Arm board has 10 kΩ pull-downs on SAFE_OK, RUN_REQ and OBJ_HELD, so a disconnected wire reads 0, which it treats as stop.
 
 
 ### Electrical Rules
 
 - Each team interface signal must have only one designated output driver.
 - All three subsystems must share a common electrical ground through pin 8.
-- Connector pin numbers and signal assignments must be verified before connecting the boards.
+- Connector pin numbers and signal assignments are checked against the connection tables before the boards are connected.
 - Wiring changes must be performed with subsystem power disconnected.
 - The manufactured Gripper PCB operates from a regulated 5 V supply.
 - The other subsystems were originally documented as operating with 3.3 V logic.
-- Digital voltage compatibility and input thresholds must be verified before integration.
-- Level-shifting circuitry may be required to safely connect 5 V and 3.3 V digital signals.
-- Input pull-down resistors and disconnected-wire behavior must be verified on each manufactured PCB.
+- The Gripper board's 5 V OBJ_HELD output reaches the 3.3 V boards through a **1.3 kΩ series resistor**, which limits the current into their input protection diodes to about 1 mA.
+- The 3.3 V outputs of the Arm and User boards are read correctly by the Gripper board's 5 V inputs.
+- Each signal is held as a level, never sent as a pulse. The Arm board debounces its inputs for 10 ms.
 - Incorrect wiring or incompatible voltage levels may damage the microcontrollers.
 - The GRIP_FORCE analog output is scaled to approximately 0–3.2 V through a resistive voltage divider.
 
-The Gripper interface has passed independent bench testing. The proposed shared wiring harness must not be connected until electrical compatibility has been confirmed.
+With these rules in place, the three boards were connected and verified together in the Team System Verification.
 
 
 ## Message Sequence
 
 [![Updated Message Sequence](image/Team107_Updated_Message_Sequence.png)](image/Team107_Updated_Message_Sequence.png)
 
-**Figure 1:** Updated proposed signal sequence for one complete pick-and-place cycle using the single J2 Gripper connector and proposed shared eight-pin wiring harness. Integrated operation and safety behavior remain pending verification.
+**Figure 1:** Signal sequence for one complete pick-and-place cycle in the final system, using the single J2 Gripper connector and the shared eight-wire bus.
 
 ## Handshake Rules
 
-The following rules describe the proposed integrated operating sequence.
+The following rules describe the final operating sequence, as implemented in each board's firmware.
 
 1. **Safety permission:** SAFE_OK must be HIGH before commanded actuator movement is permitted. A LOW signal requests the system to stop.
 
@@ -74,26 +74,28 @@ The following rules describe the proposed integrated operating sequence.
 
 3. **Arm control:** The Arm board leads the pick-and-place sequence and is the designated driver of GRIP_CMD and ARM_IN_POS.
 
-4. **Gripper control:** The proposed Gripper firmware closes or opens the claw according to GRIP_CMD when the arm is in position and operating conditions permit movement.
+4. **Gripper control:** The Gripper firmware keeps the servo disabled until SAFE_OK, RUN_REQ, ARM_IN_POS and GRIP_CMD are all HIGH.
+    * It then closes the claw slowly while GRIP_CMD = 1 and ARM_IN_POS = 1, and opens it when GRIP_CMD = 0 at a position.
+    * It holds its position while ARM_IN_POS = 0 (arm travelling), or when SAFE_OK or RUN_REQ is LOW.
 
-5. **Force detection:** The Gripper firmware averages 16 ADC samples from the FSR 402 sensor. OBJ_HELD becomes HIGH at 1500 ADC counts and returns LOW at or below 1300 ADC counts.
+5. **Force detection:** The Gripper firmware averages 16 ADC samples from the FSR 402 sensor. OBJ_HELD becomes HIGH at 400 ADC counts and returns LOW at or below 300 ADC counts. These thresholds are in the final firmware; the proposal used 1500 / 1300.
 
-6. **Object handling:** The Arm board waits for OBJ_HELD before carrying an object. Grip timeout and retry behavior remain pending implementation and verification.
+6. **Object handling:** The Arm board waits for OBJ_HELD before carrying an object.
+    * If OBJ_HELD does not arrive within 3 s, it clears GRIP_CMD, waits 1 s and retries once, then goes to FAULT.
+    * While RUN_REQ = 0 these timeouts stop counting, because the gripper is holding still.
 
 7. **Force reporting:** GRIP_FORCE continuously provides the conditioned sensor voltage through the hardware voltage divider.
 
-8. **Restart:** Following a safety stop, restarting should require a deliberate Start command.
+8. **Restart:** Following a safety stop, the User board clears RUN_REQ, and the Arm board waits for a new 0 → 1 edge on RUN_REQ, which is a deliberate Start press.
 
 9. **Analog signals:** SPEED_SET provides the requested arm speed. GRIP_FORCE provides force sensor information to the User board. Neither analog signal should independently initiate movement.
 
-The Gripper sensor readings, threshold logic, and individual interface signals have passed bench testing.
-
-Automatic actuator responses, timeout handling, and integrated safety behavior remain pending verification.
+The Gripper sensor readings, threshold logic and interface signals passed bench testing. The actuator responses, timeout handling and E-stop behavior were shown in the Team System Verification.
 
 
 ## Example: One Cycle on the Wires
 
-The following table represents the proposed integrated communication sequence.
+The following table shows the communication sequence of the final system.
 
 | Step | SAFE_OK | RUN_REQ | ARM_IN_POS | GRIP_CMD | OBJ_HELD | Expected behavior |
 |---|---|---|---|---|---|---|
@@ -108,18 +110,18 @@ The following table represents the proposed integrated communication sequence.
 
 X indicates a signal state that is not specified in this example.
 
-This table describes the intended signal sequence rather than measured integrated system results.
+This is the sequence the three boards ran in the Team System Verification.
 
 ### Verification Status
 
 - All eight Gripper interface pins: independently tested.
 - Grip detection and release thresholds: bench tested.
 - GRIP_FORCE analog output: bench tested.
-- Physical servo movement: pending.
-- Automatic gripping and releasing: pending.
-- Voltage compatibility: pending.
-- Complete team handshake: pending.
-- Emergency stop response: pending.
+- Physical servo movement: verified. The servo first turned the wrong way because of how it was mounted on the claw.
+- Automatic gripping and releasing: verified in the Team System Verification.
+- Voltage compatibility: resolved with a 1.3 kΩ series resistor on OBJ_HELD.
+- Complete team handshake: verified in the Team System Verification.
+- Emergency stop response: verified. The arm motor stops and the gripper holds.
 
 
 ## Resources

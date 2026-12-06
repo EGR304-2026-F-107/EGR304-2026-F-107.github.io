@@ -246,3 +246,33 @@ Manufacturing considerations include:<br>
 | 10.) Control interface | User board with E-stop, Start/Pause button, speed knob, status LEDs and buzzer; boards linked by an 8-pin parallel jumper-wire link (see [Message Structure](09-Message%20Structure.md)) |
 | 12.) Emergency stop | Normally closed E-stop on the User board drives SAFE_OK; any board that sees SAFE_OK = 0 or a missing wire stops |
 | 16.) Replaceable components | Curiosity Nanos on female headers, socketed driver ICs, screw-terminal motor connections and a removable jumper wires |
+
+## Final Status of the Requirements
+
+This table records how far each requirement was met by the final system, as shown in the Team System Verification. The verification was a bench demonstration of the three boards without an assembled arm structure, so the requirements that need a physical arm could not be tested.
+
+| ID | Status | Evidence or reason |
+|---|---|---|
+| PR-01 | Partly met | The full pick-and-place handshake (move, grip, carry, release, repeat) ran between the three boards; no physical arm was attached |
+| PR-02 | Not tested | Needs an assembled arm and position feedback ([Version 2.0](11-Version-2.md)) |
+| PR-03 | Partly met | The gripper closed and stopped at the FSR force threshold; a full carry of a test object needs the arm structure |
+| PR-04 | Not tested | Needs an assembled arm |
+| PR-05 | Partly met | Motion times, speed range and force thresholds are named constants a user can change; no guided calibration procedure yet |
+| PR-06 | Not tested | Needs an assembled arm |
+| PR-07 | Met | The speed knob changes the arm speed, and move times are editable constants |
+| PR-08 | Met | The gripper opens and closes on GRIP_CMD; it also has a stand-alone push-button test |
+| PR-09 | Partly met | Setup steps are documented on the team and individual websites; not yet tested with a first-time user |
+| PR-10 | Met | Three independent PCBs; the Curiosity Nanos plug into headers and can be replaced |
+| PR-11 | Met | Spare-pin expansion headers, including analog-capable pins, are on the boards |
+| PR-12 | Met | The E-stop drops SAFE_OK: the arm motor stops at once, the gripper holds, and restart needs a deliberate Start |
+| PR-13 | Not tested | Needs an assembled arm base |
+| PR-14 | Met | Each board's power budget checks its rails; the 5 V / 3.3 V signal mismatch was handled with a series resistor |
+| PR-15 | Partly met | Debug LEDs, test modes and documentation are in place; not tested with a beginner |
+| PR-16 | Met | Firmware constants (move time, speed range, thresholds) can be changed and reloaded over USB |
+| PR-17 | Met | Parts already in hand were reused; each board's final BOM is on its datasheet |
+| PR-18 | Met | Troubleshooting notes, test points and the stand-alone test modes are documented on the websites |
+
+Two of the earlier answers changed in the final build:
+
+* **Logic voltage (question 5):** the Gripper board powers its PIC from 5 V; the other two boards use 3.3 V.
+* **Control interface (question 10):** the 8-pin link was wired through a breadboard, not with direct jumper wires.

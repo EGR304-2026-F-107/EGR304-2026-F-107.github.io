@@ -440,6 +440,24 @@ The ranked needs were carried into the [Product Requirements](04-Product-Require
 | Education & User Experience (10) | Simple start, pause, stop and speed controls with clear LED and buzzer feedback |
 | Assembly, Wiring & Components (11) | 8-pin jumper-wire link between labelled 2 × 4 pin headers, one signal per wire ([Message Structure](09-Message%20Structure.md)) |
 
+## Final Design Update
+
+After the Team System Verification, the needs above were checked against the system that was actually built:
+
+| Need category | How the final system addresses it | Status |
+|---|---|---|
+| Accuracy & Repeatability | The arm uses timed moves with equal pick and place times; there is no position sensor yet | Partly met; position feedback is planned for [Version 2.0](11-Version-2.md) |
+| Gripper & Object Handling | The servo claw closes until the FSR 402 reaches its force threshold, then holds while the arm moves | Met on the bench |
+| Programming & Control | Speed knob, Start/Pause, and named constants in each board's firmware | Met |
+| Documentation & Troubleshooting | Debug LEDs and buttons, stand-alone test modes, test points, and the team and individual websites | Met |
+| Education & User Experience | Simple controls with LED and buzzer feedback; every signal can be checked with a meter | Met |
+| Sensors, Vision & Expansion | Spare-pin headers on the boards; vision was not attempted | Partly met |
+| Safety | E-stop stops the arm motor at once, the gripper holds, and restart needs a deliberate Start | Met |
+| Assembly, Wiring & Components | The 8-pin link worked, but the final build used a breadboard and loose wires instead of a cable | Partly met; a keyed cable is planned for [Version 2.0](11-Version-2.md) |
+| Cost & Accessibility | Common through-hole parts, with parts already in hand reused where possible | Met |
+
+The biggest user-facing gap is the physical arm. The verification was done with the three boards on the bench, without an assembled arm structure.
+
 ## Appendix
 
 The full ranking spreadsheet is available as an [*Excel download*](Appendix/Team107_User_Needs_Ranking.xlsx). It has two sheets: all need statements with their category, meta need, type, rank and weight, and the category ranking with the weight scale.
