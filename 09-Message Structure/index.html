@@ -719,6 +719,63 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Message Sequence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#user-controls-safety-communication-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      User Controls &amp; Safety — Communication Interface
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="User Controls &amp; Safety — Communication Interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#user-board-output-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      User Board Output Signals
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#user-board-input-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      User Board Input Signals
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#user-board-command-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      User Board Command States
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#team-communication-and-uart-diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      Team Communication and UART Diagnostics
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -739,6 +796,15 @@
   
     <nav class="md-nav" aria-label="Example: One Cycle on the Wires">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#user-controls-safety-electrical-considerations" class="md-nav__link">
+    <span class="md-ellipsis">
+      User Controls &amp; Safety Electrical Considerations
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#verification-status" class="md-nav__link">
@@ -945,6 +1011,63 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Message Sequence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#user-controls-safety-communication-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      User Controls &amp; Safety — Communication Interface
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="User Controls &amp; Safety — Communication Interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#user-board-output-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      User Board Output Signals
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#user-board-input-signals" class="md-nav__link">
+    <span class="md-ellipsis">
+      User Board Input Signals
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#user-board-command-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      User Board Command States
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#team-communication-and-uart-diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      Team Communication and UART Diagnostics
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -965,6 +1088,15 @@
   
     <nav class="md-nav" aria-label="Example: One Cycle on the Wires">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#user-controls-safety-electrical-considerations" class="md-nav__link">
+    <span class="md-ellipsis">
+      User Controls &amp; Safety Electrical Considerations
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#verification-status" class="md-nav__link">
@@ -1022,6 +1154,12 @@
 <p>This page defines the signal assignments, the electrical rules, and the communication sequence used in the final system for a complete pick-and-place cycle.</p>
 <p>All eight Gripper interface pins passed independent bench testing, and the complete handshake between the three boards passed the Team System Verification.
  The <a href="../08-Process%20Diagram/">Process Diagram</a> shows the same cycle from each board's point of view.</p>
+<p>The User Controls &amp; Safety subsystem has successfully completed individual functional verification of its J2 communication interface.</p>
+<p>The final Revision B firmware transmits three operating signals and receives four feedback signals.</p>
+<p>Digital and analog signal transmission and reception have been successfully demonstrated.</p>
+<p>The implemented User board communication interface is documented separately from the proposed complete three-board
+communication sequence.</p>
+<p>Full system integration and electrical compatibility require separate verification.</p>
 <h2 id="signal-definitions">Signal Definitions</h2>
 <p>Each team interface signal has one designated driver and one or more receivers.</p>
 <table>
@@ -1053,14 +1191,14 @@
 <td>User RD1</td>
 <td>Arm RD1, Gripper RD1</td>
 <td>Start or continue</td>
-<td>Pause request</td>
+<td>Pause or stop request</td>
 </tr>
 <tr>
 <td>3</td>
 <td>GRIP_CMD</td>
 <td>Digital</td>
 <td>Arm RD2</td>
-<td>Gripper RD2</td>
+<td>Gripper RD2, User RD2</td>
 <td>Close gripper</td>
 <td>Open gripper</td>
 </tr>
@@ -1115,6 +1253,15 @@
 <p>The GRIP_FORCE signal has a measured range of approximately 0–3.2 V and is generated directly by the MCP6004 output through a 10 kOhm and 18 kOhm resistive voltage divider.</p>
 <p>The Gripper firmware reads all five incoming digital and analog control signals and updates OBJ_HELD using the force sensor measurements.</p>
 <p>The Arm board has 10 kΩ pull-downs on SAFE_OK, RUN_REQ and OBJ_HELD, so a disconnected wire reads 0, which it treats as stop.</p>
+<p>The final User Controls limits the maximum 8-bit DAC code to 163.</p>
+<p>With a nominal 5 V DAC reference, the calculated maximum output is:</p>
+<div class="arithmatex">\[
+V_{DAC,max}=\frac{163}{256}(5)
+=3.184\text{ V}
+\]</div>
+<p>The speed command remains adjustable during safe ready, running, and paused conditions.</p>
+<p>During an emergency-stop condition or ADC fault, the firmware forces the DAC output to zero.</p>
+<p>The actual output voltage and electrical compatibility must be verified under the intended load.</p>
 <h3 id="electrical-rules">Electrical Rules</h3>
 <ul>
 <li>Each team interface signal must have only one designated output driver.</li>
@@ -1133,6 +1280,208 @@
 <h2 id="message-sequence">Message Sequence</h2>
 <p><a href="../image/Team107_Updated_Message_Sequence.png"><img alt="Updated Message Sequence" src="../image/Team107_Updated_Message_Sequence.png"></a></p>
 <p><strong>Figure 1:</strong> Signal sequence for one complete pick-and-place cycle in the final system, using the single J2 Gripper connector and the shared eight-wire bus.</p>
+<h3 id="user-controls-safety-communication-interface">User Controls &amp; Safety — Communication Interface</h3>
+<p><a href="../image/Team107_UserControls_Communication_Diagram.png"><img alt="User Controls and Safety Communication Diagram" src="../image/Team107_UserControls_Communication_Diagram.png"></a></p>
+<p><strong>Figure 2:</strong> Final User Controls &amp; Safety
+J2 communication interface showing
+signal assignments, designated drivers,
+receivers, and electrical signal types.</p>
+<p>The implemented User board communicates
+through an eight-pin parallel interface
+consisting of three outputs, four inputs,
+and a common electrical ground.</p>
+<h4 id="user-board-output-signals">User Board Output Signals</h4>
+<table>
+<thead>
+<tr>
+<th>J2 Pin</th>
+<th>Signal</th>
+<th>PIC Pin</th>
+<th>Type</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>SAFE_OK</td>
+<td>RD0</td>
+<td>Digital</td>
+<td>Safety permission</td>
+</tr>
+<tr>
+<td>2</td>
+<td>RUN_REQ</td>
+<td>RD1</td>
+<td>Digital</td>
+<td>Start/Pause request</td>
+</tr>
+<tr>
+<td>6</td>
+<td>SPEED_SET</td>
+<td>RA2</td>
+<td>Analog</td>
+<td>Adjustable speed command</td>
+</tr>
+</tbody>
+</table>
+<h4 id="user-board-input-signals">User Board Input Signals</h4>
+<table>
+<thead>
+<tr>
+<th>J2 Pin</th>
+<th>Signal</th>
+<th>PIC Pin</th>
+<th>Type</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>GRIP_CMD</td>
+<td>RD2</td>
+<td>Digital</td>
+<td>Gripper command monitoring</td>
+</tr>
+<tr>
+<td>4</td>
+<td>OBJ_HELD</td>
+<td>RD3</td>
+<td>Digital</td>
+<td>Object detection feedback</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ARM_IN_POS</td>
+<td>RD4</td>
+<td>Digital</td>
+<td>Arm position feedback</td>
+</tr>
+<tr>
+<td>7</td>
+<td>GRIP_FORCE</td>
+<td>RA1</td>
+<td>Analog</td>
+<td>Grip force monitoring</td>
+</tr>
+<tr>
+<td>8</td>
+<td>GND</td>
+<td>GND</td>
+<td>Reference</td>
+<td>Common electrical ground</td>
+</tr>
+</tbody>
+</table>
+<p>The User board monitors GRIP_CMD
+but does not drive this signal.</p>
+<p>Each team communication signal
+has one designated output driver.</p>
+<h4 id="user-board-command-states">User Board Command States</h4>
+<table>
+<thead>
+<tr>
+<th>Operating State</th>
+<th>SAFE_OK</th>
+<th>RUN_REQ</th>
+<th>SPEED_SET</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initialization</td>
+<td>0</td>
+<td>0</td>
+<td>0 V</td>
+</tr>
+<tr>
+<td>Ready</td>
+<td>1</td>
+<td>0</td>
+<td>Adjustable</td>
+</tr>
+<tr>
+<td>Running</td>
+<td>1</td>
+<td>1</td>
+<td>Adjustable</td>
+</tr>
+<tr>
+<td>Paused</td>
+<td>1</td>
+<td>0</td>
+<td>Adjustable</td>
+</tr>
+<tr>
+<td>Emergency Stop</td>
+<td>0</td>
+<td>0</td>
+<td>0 V</td>
+</tr>
+<tr>
+<td>ADC Fault</td>
+<td>0</td>
+<td>0</td>
+<td>0 V</td>
+</tr>
+</tbody>
+</table>
+<p>A new Start command is required
+following emergency-stop recovery.</p>
+<p>ADC timeout faults remain latched
+until the microcontroller is reset.</p>
+<h4 id="team-communication-and-uart-diagnostics">Team Communication and UART Diagnostics</h4>
+<p>The J2 connector provides parallel
+digital and analog communication
+between the robotic subsystems.</p>
+<p>UART1 is used separately for
+diagnostic monitoring through the
+Curiosity Nano USB CDC interface.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UART TX</td>
+<td>RF0</td>
+</tr>
+<tr>
+<td>UART RX</td>
+<td>RF1</td>
+</tr>
+<tr>
+<td>Baud Rate</td>
+<td>9600</td>
+</tr>
+<tr>
+<td>Data Bits</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Parity</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Stop Bits</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Terminal Software</td>
+<td>PuTTY</td>
+</tr>
+</tbody>
+</table>
+<p>UART is not used to transmit
+the eight-pin team interface signals.</p>
+<p>The diagnostic terminal provides
+information about the operating states,
+analog measurements, team feedback,
+cycle counter, and firmware events.</p>
 <h2 id="handshake-rules">Handshake Rules</h2>
 <p>The following rules describe the final operating sequence, as implemented in each board's firmware.</p>
 <ol>
@@ -1166,13 +1515,23 @@
 <p><strong>Force reporting:</strong> GRIP_FORCE continuously provides the conditioned sensor voltage through the hardware voltage divider.</p>
 </li>
 <li>
-<p><strong>Restart:</strong> Following a safety stop, the User board clears RUN_REQ, and the Arm board waits for a new 0 → 1 edge on RUN_REQ, which is a deliberate Start press.</p>
+<p><strong>Restart:</strong> The implemented User board firmware prevents automatic restart following an emergency stop. After the emergency-stop input is released and safety permission is restored, a new Start command is required. The corresponding actuator responses require integrated system verification.</p>
 </li>
 <li>
 <p><strong>Analog signals:</strong> SPEED_SET provides the requested arm speed. GRIP_FORCE provides force sensor information to the User board. Neither analog signal should independently initiate movement.</p>
 </li>
 </ol>
 <p>The Gripper sensor readings, threshold logic and interface signals passed bench testing. The actuator responses, timeout handling and E-stop behavior were shown in the Team System Verification.</p>
+<p>The User board has successfully
+demonstrated SAFE_OK and RUN_REQ
+output control, analog speed command
+generation, and feedback signal reception.</p>
+<p>The emergency-stop and restart-prevention
+logic has passed individual subsystem
+functional verification.</p>
+<p>Complete actuator responses and
+three-board handshake behavior
+remain subject to integrated testing.</p>
 <h2 id="example-one-cycle-on-the-wires">Example: One Cycle on the Wires</h2>
 <p>The following table shows the communication sequence of the final system.</p>
 <table>
@@ -1264,6 +1623,27 @@
 </table>
 <p>X indicates a signal state that is not specified in this example.</p>
 <p>This is the sequence the three boards ran in the Team System Verification.</p>
+<h4 id="user-controls-safety-electrical-considerations">User Controls &amp; Safety Electrical Considerations</h4>
+<ul>
+<li>The User board drives SAFE_OK and RUN_REQ.</li>
+<li>RD2, RD3, and RD4 are configured as inputs.</li>
+<li>RA2 provides the analog SPEED_SET output.</li>
+<li>RA1 receives the analog GRIP_FORCE signal.</li>
+<li>The nominal calculated DAC maximum is 3.184 V.</li>
+<li>The actual Nano target voltage must be measured.</li>
+<li>Digital voltage compatibility must be confirmed.</li>
+<li>All connected subsystems must share a common ground.</li>
+</ul>
+<p>The User board firmware limits the
+analog speed command but does not
+provide digital voltage level shifting.</p>
+<p>Successful individual signal testing
+does not eliminate the need for
+electrical compatibility verification.</p>
+<p>The shared harness must only be
+connected after signal assignments
+and electrical compatibility have
+been confirmed.</p>
 <h3 id="verification-status">Verification Status</h3>
 <ul>
 <li>All eight Gripper interface pins: independently tested.</li>
@@ -1275,6 +1655,75 @@
 <li>Complete team handshake: verified in the Team System Verification.</li>
 <li>Emergency stop response: verified. The arm motor stops and the gripper holds.</li>
 </ul>
+<table>
+<thead>
+<tr>
+<th>J2 Pin</th>
+<th>Signal</th>
+<th>PIC Pin</th>
+<th>Direction</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>SAFE_OK</td>
+<td>RD0</td>
+<td>Digital output</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>2</td>
+<td>RUN_REQ</td>
+<td>RD1</td>
+<td>Digital output</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>3</td>
+<td>GRIP_CMD</td>
+<td>RD2</td>
+<td>Digital input</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>4</td>
+<td>OBJ_HELD</td>
+<td>RD3</td>
+<td>Digital input</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ARM_IN_POS</td>
+<td>RD4</td>
+<td>Digital input</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>6</td>
+<td>SPEED_SET</td>
+<td>RA2</td>
+<td>Analog output</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>7</td>
+<td>GRIP_FORCE</td>
+<td>RA1</td>
+<td>Analog input</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>8</td>
+<td>GND</td>
+<td>GND</td>
+<td>Common reference</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
 <h2 id="resources">Resources</h2>
 <ul>
 <li><a href="../image/Team107_Updated_Message_Sequence.png">Updated Message Sequence (PNG)</a></li>
@@ -1282,6 +1731,15 @@
 <li><a href="../image/Team107_Updated_Message_Sequence_source.zip">Complete Message Sequence Source Package (ZIP)</a></li>
 </ul>
 <p>The Mermaid source file can be edited at <a href="https://mermaid.live/">Mermaid Live</a>.</p>
+<ul>
+<li><a href="../image/Team107_UserControls_Communication_Diagram.png">View Communication Diagram (PNG)</a></li>
+<li><a href="../image/Team107_UserControls_Communication_Diagram.drawio">Download Editable Draw.io File</a></li>
+<li><a href="../image/Team107_UserControls_Communication_Diagram_source.zip">Download Complete Source Package (ZIP)</a></li>
+<li><a href="https://github.com/idtrfmnhcw/idtrfmnhcw_EGR304_F26.github.io/blob/main/docs/08%20Microcontroller%20Code/Team107_Checkoff_RevB.c">Final Revision B Firmware</a></li>
+<li><a href="https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/">User Controls &amp; Safety Individual Datasheet</a></li>
+<li><a href="../07-Software%20Proposal/">Software Proposal</a></li>
+<li><a href="../08-Process%20Diagram/">Process Diagram</a></li>
+</ul>
 
 
 
