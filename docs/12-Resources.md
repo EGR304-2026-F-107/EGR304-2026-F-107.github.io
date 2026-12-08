@@ -35,7 +35,7 @@ Each board's final MPLAB X project is on its teammate's datasheet:
 |---|---|
 | Arm Motion Control | [Microcontroller Code](https://crackoxide.github.io/CrackOxide_EGR304_Fall26.github.io/07-Microcontroller-Code/Microcontroller-Code/) and [Resources (final project zip, firmware 1.3)](https://crackoxide.github.io/CrackOxide_EGR304_Fall26.github.io/09-Resources/Resources/) |
 | Gripper & Object Handling | [Individual datasheet](https://canyonmill60.github.io/EGR304DataSheetTemplate/) |
-| User Controls & Safety | [User Controls & Safety firmware](https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/08-Microcontroller-Code/) |
+| User Controls & Safety | [User Controls & Safety firmware](https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/08%20Microcontroller%20Code/) |
 
 ## Source Files for the Team Diagrams
 
