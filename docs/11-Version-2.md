@@ -99,6 +99,35 @@ Each teammate's datasheet has a board-level Hardware V2.0 page; this page covers
 
 **Requirements:** PR-15, PR-16, PR-18.
 
+
+### 7. User Controls & Safety Hardware Improvements
+
+**Version 1:**
+
+- ULN2003A single-ended buzzer driver.
+- Removable JP1 jumper header.
+- Accidental physical damage to the JP1 connector.
+- No dedicated regulator preload resistor.
+
+**Version 2.0:**
+
+- Replace the ULN2003A buzzer driver
+  with a DRV8838 H-bridge.
+- Use differential buzzer excitation.
+- Replace JP1 with a bridged solder jumper.
+- Add an 820-ohm regulator preload resistor.
+- Improve connector protection.
+- Evaluate independent hardware shutdown.
+
+These changes are proposed schematic-level
+improvements and have not been manufactured
+or physically verified.
+
+[User Controls & Safety Hardware V2.0](https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/09-Hardware-V2/)
+
+**Requirements:** PR-12, PR-14, PR-18.
+
+
 ## Priorities
 
 | # | Improvement | Effort | Priority |
