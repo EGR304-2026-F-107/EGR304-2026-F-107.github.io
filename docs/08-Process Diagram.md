@@ -4,15 +4,15 @@ title: Process Diagram
 
 ## Introduction
 
-The process diagram shows the proposed pick-and-place operating sequence across Team 107's three subsystems: User Controls & Safety (Dunyue Yang), Arm Motion Control (Yixiang Ren), and Gripper & Object Handling (Canyon Miller).
+The process diagram shows the pick-and-place operating sequence across Team 107's three subsystems, as proposed and then verified in the Team System Verification: User Controls & Safety (Dunyue Yang), Arm Motion Control (Yixiang Ren), and Gripper & Object Handling (Canyon Miller).
 
 Each subsystem uses an independent PIC18F57Q43 Curiosity Nano and communicates through an eight-pin parallel interface.
 
-The manufactured Gripper PCB uses a single J2 connector. A shared external wiring harness is proposed to replace the original daisy-chain arrangement.
+The manufactured Gripper PCB uses a single J2 connector. In the final build the three team headers share an eight-wire bus on a breadboard, replacing the original daisy-chain arrangement.
 
 The signal definitions are provided on the Message Structure page, and the firmware implementation is described on the Software Proposal page.
 
-Independent Gripper sensor and interface testing has been completed. Automatic servo operation and the complete pick-and-place sequence remain pending verification.
+Each subsystem was first tested on its own. Automatic servo operation and the complete pick-and-place sequence were then verified with all three boards in the Team System Verification.
  Arrows between columns are changes on the 8-pin jumper-wire link; the exact signals are defined on the [Message Structure](09-Message%20Structure.md) page, and the firmware behind each box is described in the [Software Proposal](07-Software%20Proposal.md).
 
  
@@ -29,8 +29,8 @@ diagram documents the implemented operating
 states and safety behavior of the final
 Revision B firmware.
 
-Full three-board integration remains subject
-to separate team verification.
+Full three-board integration was verified
+separately in the Team System Verification.
 
 
 ## Research Question
@@ -39,13 +39,13 @@ How can three independent microcontrollers communicate through an eight-pin para
 
 The process diagram describes which subsystem performs each action, which signals are transmitted, and how the receiving subsystem responds.
 
-The proposed sequence also includes safety checks, force feedback, and fault handling. These functions will be evaluated during integrated system testing.
+The sequence also includes safety checks, force feedback, and fault handling. These were evaluated in the Team System Verification.
 
 
 ## Process Diagram
 
 ![Team 107 process diagram](image/Team107_Process_Diagram.png)
-**Figure 1:** Proposed process diagram for one complete pick-and-place cycle (click to enlarge). Automatic actuator movement, fault handling, and integrated safety responses remain pending verification.
+**Figure 1:** Process diagram for one complete pick-and-place cycle (click to enlarge). The actuator movement and the E-stop response were verified in the Team System Verification.
 
 
 ### User Controls & Safety — Operating State Diagram
@@ -58,7 +58,7 @@ Firmware Revision B and PCB Revision A.1.
 
 The state diagram represents the implemented
 User board control logic independently of
-the proposed complete robotic arm sequence.
+the complete three-board sequence.
 
 #### Operating States
 
@@ -155,14 +155,14 @@ monitoring rather than independent
 actuator safety control.
 
 The state diagram describes the implemented
-User board firmware. Complete actuator
-responses must be verified during
-team-level integration.
+User board firmware. The actuator
+responses on the other boards were
+verified in the Team System Verification.
 
 
 ## How to Read the Diagram
 
-The following steps describe the proposed integrated operating sequence.
+The following steps describe the final operating sequence.
 
 1. **Power-up:** Each board initializes its MCC-configured peripherals and establishes safe startup conditions before actuator movement.
 
@@ -172,7 +172,7 @@ The following steps describe the proposed integrated operating sequence.
 
 4. **Grip:** The Gripper board checks the operating commands and closes the servo-operated claw. The FSR 402 measures gripping force through the MCP6004 signal conditioning circuit.
 
-5. **Force detection:** The Gripper firmware averages 16 ADC samples. OBJ_HELD becomes HIGH when the reading reaches 1500 ADC counts and returns LOW when the reading falls to or below 1300 counts. These preliminary thresholds provide hysteresis.
+5. **Force detection:** The Gripper firmware averages 16 ADC samples. OBJ_HELD becomes HIGH when the reading reaches 400 ADC counts and returns LOW at or below 300 counts. These final thresholds (1500 / 1300 in the proposal) provide hysteresis.
 
 6. **Force reporting:** The GRIP_FORCE signal is generated through a resistive voltage divider, producing approximately 0–3.2 V for the User board.
 
@@ -182,9 +182,9 @@ The following steps describe the proposed integrated operating sequence.
 
 9. **Repeat:** The sequence repeats while RUN_REQ remains HIGH and safety conditions are satisfied.
 
-10. **Stop path:** When SAFE_OK becomes LOW, the proposed system stops commanded actuator movement and activates the User board's warning indicators. Restarting should require a deliberate Start command.
+10. **Stop path:** When SAFE_OK becomes LOW, the system stops commanded actuator movement and activates the User board's warning indicators. Restarting requires a deliberate Start command.
 
-The Gripper sensor measurements, threshold logic, and interface signals have passed independent bench testing. Automatic gripping, releasing, timeout handling, and safety responses remain pending implementation and verification.
+The Gripper sensor measurements, threshold logic and interface signals passed independent bench testing. Automatic gripping and releasing, timeout handling and the E-stop response were implemented in each board's final firmware and shown in the Team System Verification.
 
 
 ## Results
@@ -201,7 +201,7 @@ The system is divided into three independently developed subsystems:
 
 The eight-pin parallel interface consists of five digital signals, two analog signals, and a common ground.
 
-The manufactured Gripper PCB uses a single J2 connector. A proposed external shared wiring harness replaces the original internal pass-through arrangement.
+The manufactured Gripper PCB uses a single J2 connector. A shared external eight-wire bus, built on a breadboard in the final system, replaces the original internal pass-through arrangement.
 
 Each signal has one designated driver and one or more receivers.
 
@@ -273,8 +273,8 @@ refer to the
 - Loss of the User board prevents normal operating and safety commands.
 - Loss of the Arm board prevents normal arm movement.
 - Loss of the Gripper board prevents normal object handling.
-- Missing or disconnected signals require verified fail-safe input behavior.
-- Differences between 3.3 V and 5 V logic levels require electrical compatibility checks before integration.
+- Missing or disconnected signals must fail safe. The Arm board's 10 kΩ pull-downs make a missing wire read as stop.
+- The Gripper PIC runs at 5 V and the others at 3.3 V. The 5 V OBJ_HELD output was connected through a 1.3 kΩ series resistor.
 
 Independent subsystem testing, dedicated signal connections, accessible connectors, and debug indicators help reduce integration risks.
 
@@ -307,15 +307,15 @@ and are not part of the manufactured
 Revision A.1 PCB.
 
 
-### Remaining Verification
+### Final Verification (Team System Verification)
 
-- Servo pulse timing and physical movement.
-- Automatic gripping and releasing.
-- Force threshold calibration.
-- Electrical compatibility between subsystems.
-- Shared wiring harness operation.
-- Integrated actuator emergency-stop response   and system-level fault handling.
-- Complete pick-and-place demonstration.
+- Servo pulse timing and physical movement: verified. The servo first turned the wrong way because of how it was mounted.
+- Automatic gripping and releasing: verified.
+- Force thresholds: set to 400 / 300 ADC counts in the final firmware.
+- Electrical compatibility between subsystems: resolved with a 1.3 kΩ series resistor on OBJ_HELD.
+- Shared eight-wire bus: verified, using a breadboard because no common cable fitted all three boards.
+- Integrated E-stop response and deliberate restart: verified.
+- Complete pick-and-place handshake: demonstrated with the three boards on the bench, without an assembled arm structure.
 
 
 ## Resources

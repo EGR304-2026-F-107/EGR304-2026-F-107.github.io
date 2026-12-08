@@ -6,11 +6,19 @@ title: Software Proposal
 
 ## Simple Educational Robotic Arm — Team 107
 
+> **Final status (December 2026)**
+>
+> This page keeps the software proposal as it was planned, with the final results added where they changed. All three boards' firmware was finished, and the complete system passed the **Team System Verification**.
+>
+> * **Integration:** OBJ_HELD was connected through a 1.3 kΩ series resistor, because the Gripper PIC runs at 5 V.
+> * **Final force thresholds:** 400 / 300 ADC counts.
+> * **What changed since the proposal:** the five biggest software changes, with UML diagrams, are on the [Team Block Diagram](06-team-block-diagram.md#top-5-changes-to-the-software-design-since-the-software-proposal) page.
+
 ## Overview
 
 The software controls the movement, positioning, and gripping of the Simple Educational Robotic Arm. Each of the three boards (Arm Motion Control, Gripper & Object Handling, and User Controls & Safety) runs its own firmware on a PIC18F57Q43 Curiosity Nano. The firmware is written in C using MPLAB X, XC8, and MCC Melody.
 
-The subsystems communicate through an eight-pin parallel interface consisting of five digital signals, two analog signals, and a common ground. The updated Gripper PCB uses a single J2 connector with a proposed external shared wiring harness.
+The subsystems communicate through an eight-pin parallel interface consisting of five digital signals, two analog signals, and a common ground. The updated Gripper PCB uses a single J2 connector. In the final build the three team headers share an eight-wire bus on a breadboard.
 
 The Gripper firmware reads the FSR 402 force sensor through the MCP6004 signal conditioning circuit, processes ADC measurements, controls the debug LED, and updates the OBJ_HELD output.
 
@@ -18,7 +26,7 @@ Timer1 is configured to generate 50 Hz servo control pulses on RB3. The GRIP_FOR
 
 Independent bench testing has verified the Gripper force sensor, signal conditioning circuit, ADC operation, debug LED, and all eight team interface pins.
 
-Automatic servo movement, safety responses, and the complete pick-and-place sequence remain pending verification. Electrical compatibility between the subsystems must be confirmed before team integration.
+Automatic servo movement, the safety responses, and the complete pick-and-place sequence were then verified with all three boards in the Team System Verification. Electrical compatibility was handled with a 1.3 kΩ series resistor on the Gripper's 5 V OBJ_HELD output.
 
 
 The three programs never send messages to each other. Each one reads and drives the **eight parallel signals of the team link**, where every signal has one wire and one driver. A pick-and-place cycle is a handshake on those wires. The flowchart of one cycle is on the [Process Diagram](08-Process%20Diagram.md) page, and the signal definitions and timing are on the [Message Structure](09-Message%20Structure.md) page.
@@ -37,7 +45,7 @@ The software is designed to:
 
 5. Measure gripping force using the FSR 402, MCP6004 signal conditioning circuit, and PIC ADC.
 
-6. Process force measurements using a 16-sample average, a grip threshold of 1500 ADC counts, and a release threshold of 1300 ADC counts.
+6. Process force measurements using a 16-sample average, a grip threshold and a lower release threshold (1500 / 1300 ADC counts in the proposal, 400 / 300 in the final firmware).
 
 7. Report the grip status through OBJ_HELD and provide an analog GRIP_FORCE signal of approximately 0–3.2 V through a resistive voltage divider.
 
@@ -47,7 +55,7 @@ The software is designed to:
 
 10. Support independent subsystem testing using debug LEDs, pushbuttons, and accessible team interface connections.
 
-Force measurement, grip status reporting, and individual Gripper interface pin operation have been verified through bench testing. Automatic actuator control and integrated safety behavior remain pending.
+Force measurement, grip status reporting, and individual Gripper interface pin operation were first verified through bench testing. Automatic actuator control and the integrated safety behavior were verified in the Team System Verification.
 
 ## Firmware Structure (all three boards)
 
@@ -83,8 +91,8 @@ The current Gripper firmware includes the following functions:
 | ADC resolution | 12-bit |
 | ADC input | RA0 |
 | ADC averaging | 16 samples |
-| Grip threshold | 1500 ADC counts |
-| Release threshold | 1300 ADC counts |
+| Grip threshold | 400 ADC counts (final firmware; 1500 in the proposal) |
+| Release threshold | 300 ADC counts (final firmware; 1300 in the proposal) |
 | Servo output | RB3 |
 | Servo timer | Timer1 |
 | Servo period | 20 ms |
@@ -97,13 +105,13 @@ The grip and release thresholds provide hysteresis to reduce rapid switching of 
 
 The current firmware continuously reads SAFE_OK, RUN_REQ, GRIP_CMD, ARM_IN_POS, and SPEED_SET. These inputs have passed independent bench testing.
 
-Automatic servo positioning, command-based movement, and safety state-machine behavior will be implemented and verified during subsequent testing.
+Automatic servo positioning, command-based movement, and the safety state machine were implemented in the final Gripper firmware and verified in the Team System Verification.
 
 
 ## Proposed Software Operating Sequence
 
 ![Team 107 process diagram](image/Team107_Process_Diagram.png)
-**Figure 1:** Proposed pick-and-place operating sequence across the three subsystems. Independent Gripper sensor and interface testing has been completed. Automatic servo operation, safety responses, and full system integration remain pending verification.
+**Figure 1:** Proposed pick-and-place operating sequence across the three subsystems. Independent Gripper sensor and interface testing has been completed. Automatic servo operation, the safety responses, and full system integration were verified in the Team System Verification.
  (also on the [Process Diagram](08-Process%20Diagram.md) page; click to enlarge).
 
 ### Step 1: System Initialization
@@ -112,13 +120,13 @@ Each Curiosity Nano runs SYSTEM_Initialize() to configure its peripherals.
 
 The Gripper firmware initializes the ADC, digital inputs and outputs, debug LED, and Timer1 servo control.
 
-The current Gripper test firmware generates a fixed 1500 us servo pulse with a nominal 20 ms period. Physical servo operation remains pending verification.
+The early Gripper test firmware generated a fixed 1500 us servo pulse with a nominal 20 ms period. The final firmware moves the servo between open and closed pulse widths, and physical servo operation was verified. The servo first turned the wrong way because of how it was mounted on the claw.
 
 ### Step 2: Wait for Safe and Run
 
 In the proposed operating sequence, the system waits until SAFE_OK = 1 and RUN_REQ = 1.
 
-The Gripper firmware currently reads both signals. Command-based actuator control remains to be implemented.
+The final Gripper firmware reads both signals and moves the servo only when they allow it.
 
 ### Step 3: Safety Check
 
@@ -130,7 +138,7 @@ The proposed safety response when SAFE_OK = 0 is:
 
 Restarting the system should require a deliberate Start command.
 
-Integrated safety behavior and disconnected-wire detection remain pending verification.
+The integrated safety behavior was verified in the Team System Verification. On the Arm board, 10 kΩ pull-downs make a disconnected input read 0, which it treats as stop.
 
 ### Step 4: Arm Movement to Pick
 
@@ -144,7 +152,7 @@ The proposed Gripper control sequence checks SAFE_OK, RUN_REQ, ARM_IN_POS, and G
 
 Servo control pulses are generated on RB3 using Timer1.
 
-Automatic opening and closing remain pending implementation and physical testing.
+Automatic opening and closing were implemented in the final firmware and verified with the other two boards.
 
 ### Step 6: Force Sensor Measurement
 
@@ -160,8 +168,8 @@ The GRIP_FORCE output is generated directly by the hardware and does not require
 
 The current firmware uses two ADC thresholds:
 
-- Grip threshold: 1500 ADC counts.
-- Release threshold: 1300 ADC counts.
+- Grip threshold: 400 ADC counts in the final firmware (1500 in the proposal).
+- Release threshold: 300 ADC counts in the final firmware (1300 in the proposal).
 
 When the sensor reading reaches the grip threshold, OBJ_HELD and the debug LED are set HIGH.
 
@@ -169,7 +177,7 @@ When the sensor reading falls to or below the release threshold, OBJ_HELD and th
 
 This hysteresis reduces rapid switching near the detection threshold.
 
-The sensor and output behavior have passed independent bench testing. Stopping servo closure at the force threshold and implementing a grip timeout remain future work.
+The sensor and output behavior passed independent bench testing. The final firmware stops closing at the force threshold, and stops after a 3 s grip timeout or at the servo travel limit.
 
 ### Step 8: Move to Place and Release
 
@@ -187,7 +195,7 @@ The User board uses ARM_IN_POS and OBJ_HELD to track completed cycles.
 
 The proposed sequence repeats while RUN_REQ remains HIGH and safety conditions are satisfied.
 
-The complete operating sequence will be verified after servo testing, electrical compatibility checks, and team integration.
+The complete operating sequence was verified in the Team System Verification.
 
 ## Subsystem Communication and Software Responsibilities
 
@@ -205,16 +213,16 @@ Each subsystem is responsible for its own sensors, actuators and local control. 
 | Link outputs | RD2 GRIP_CMD, RD4 ARM_IN_POS | Driven by the state machine: ARM_IN_POS = 1 at the pick and place positions, GRIP_CMD = 1 from pick until place |
 | Debug | RE0 LED (DS2), RE1 button (SW1, weak pull-up); no UART | TEST mode: each press flips the motor direction, and a long press switches to a link read/write test. APP mode: the LED shows the state, and a press stands in for OBJ_HELD if the force sensor does not trigger |
 
-**Status:** the Arm board hardware passed its individual verification. Firmware 1.2 is on the [Arm Microcontroller Code page](https://crackoxide.github.io/CrackOxide_EGR304_Fall26.github.io/07-Microcontroller-Code/Microcontroller-Code/). The team handshake still has to be tested with the other two boards.
+**Status:** the Arm board passed its individual Hardware Verification and the Team System Verification. The final firmware is version 1.3, on the [Arm Microcontroller Code page](https://crackoxide.github.io/CrackOxide_EGR304_Fall26.github.io/07-Microcontroller-Code/Microcontroller-Code/).
 
 ### Subsystem 2: Gripper & Object Handling (Canyon Miller)
 
 | Function | Peripheral / Pin | Firmware or Hardware Behavior | Status |
 |---|---|---|---|
-| Gripper servo | RB3 / Timer1 | Nominal 50 Hz servo control pulses | Physical testing pending |
+| Gripper servo | RB3 / Timer1 | Nominal 50 Hz servo control pulses | Verified |
 | Grip force sensor | RA0 / ADC | Reads the FSR 402 through the MCP6004 | Tested |
 | ADC processing | 12-bit ADC | Averages 16 samples | Tested |
-| Grip detection | Software | Grip threshold of 1500 counts and release threshold of 1300 counts | Bench tested |
+| Grip detection | Software | Grip threshold of 400 counts and release threshold of 300 counts (final firmware) | Verified |
 | Force output | J2 Pin 7 | Hardware voltage divider produces approximately 0–3.2 V | Tested |
 | SAFE_OK | RD0 / J2 Pin 1 | Reads safety status | Input tested |
 | RUN_REQ | RD1 / J2 Pin 2 | Reads operating request | Input tested |
@@ -224,11 +232,11 @@ Each subsystem is responsible for its own sensors, actuators and local control. 
 | SPEED_SET | RA1 / J2 Pin 6 | Reads analog speed request | Input tested |
 | Common ground | J2 Pin 8 | Shared electrical reference | Continuity tested |
 | Debug LED | RF0 | Indicates grip threshold status | Tested |
-| Debug pushbutton | RF1 | Intended manual gripper testing | Pending |
+| Debug pushbutton | RF1 | Manual gripper testing (STANDALONE_TEST build) | Implemented |
 
 The manufactured Gripper PCB uses an external 9 V DC supply and an L7805 regulator to provide a regulated 5 V supply.
 
-All eight team interface pins have passed independent bench testing. The servo control sequence and integrated safety behavior remain pending verification.
+All eight team interface pins passed independent bench testing. The servo control sequence and the integrated safety behavior were then verified in the Team System Verification.
 
 
 
@@ -441,9 +449,9 @@ has passed individual functional
 verification and demonstrated
 team signal exchange.
 
-Complete three-board operation and
-integrated actuator safety responses
-require separate system-level verification.
+Complete three-board operation and the
+integrated actuator safety responses were
+then verified in the Team System Verification.
 
 #### Firmware Resources
 
@@ -458,7 +466,7 @@ require separate system-level verification.
 
 ## Communication Interface
 
-The three subsystems communicate through a proposed shared eight-pin parallel wiring harness. Each signal has one designated driver and one or more receivers. [Message Structure](09-Message%20Structure.md) page.
+The three subsystems communicate through a shared eight-wire parallel bus, built on a breadboard in the final system. Each signal has one designated driver and one or more receivers. [Message Structure](09-Message%20Structure.md) page.
 
 The manufactured Gripper PCB uses a single J2 eight-pin connector.
 
@@ -480,9 +488,9 @@ The original team interface was designed for 3.3 V digital logic. The manufactur
 
 The GRIP_FORCE output uses a 10 kOhm and 18 kOhm resistive voltage divider to produce approximately 0–3.2 V.
 
-Digital voltage compatibility, input thresholds, and fail-safe behavior must be verified before connecting the three boards. Level-shifting circuitry may be required.
+The Gripper PIC runs at 5 V and the other two at 3.3 V, so the Gripper's OBJ_HELD output was connected through a 1.3 kΩ series resistor. The 3.3 V signals were read correctly by the Gripper board.
 
- The Gripper interface has passed independent bench testing.  The User Controls & Safety subsystem has also passed functional verification of its digital and analog signal transmission and reception.  The User board generates a software-limited SPEED_SET analog output with a nominal maximum voltage of approximately 3.184 V.  Full electrical compatibility, disconnected-wire behavior, and complete three-board operation require integrated system verification.
+ The Gripper interface has passed independent bench testing.  The User Controls & Safety subsystem has also passed functional verification of its digital and analog signal transmission and reception.  The User board generates a software-limited SPEED_SET analog output with a nominal maximum voltage of approximately 3.184 V.  Complete three-board operation was verified in the Team System Verification.
 
 
 ## Software Design Decision-Making
@@ -506,13 +514,13 @@ The eight-pin parallel interface was selected instead of UART communication beca
 
 The Gripper firmware uses Timer1 to generate servo control pulses on RB3.
 
-The current test configuration uses a nominal 20 ms period and a 1500 us pulse width. Open and closed pulse widths will be determined through physical servo testing.
+The current test configuration uses a nominal 20 ms period and a 1500 us pulse width. The final open and closed pulse widths were set during physical servo testing.
 
 ### ADC Averaging and Hysteresis
 
 The Gripper firmware averages 16 ADC samples to reduce fluctuations in force sensor measurements.
 
-Separate grip and release thresholds of 1500 and 1300 ADC counts provide hysteresis and reduce rapid switching of OBJ_HELD.
+Separate grip and release thresholds (400 and 300 ADC counts in the final firmware) provide hysteresis and reduce rapid switching of OBJ_HELD.
 
 These thresholds are preliminary test values and will be calibrated using physical objects.
 
@@ -528,7 +536,7 @@ The proposed software checks SAFE_OK before permitting actuator movement.
 
 The Gripper firmware currently reads SAFE_OK, but automatic safety responses have not yet been implemented.
 
-Disconnected-wire behavior, emergency stopping, and restart conditions must be verified during integration.
+Emergency stopping and the deliberate-restart rule were verified in the Team System Verification.
 
 ### Timed Arm Movement
 
@@ -541,11 +549,11 @@ A future encoder or position sensor could improve positioning accuracy without r
 
 | Requirement | How the software addresses it |
 |---|---|
-| PR-01 Pick-and-place sequence | Proposed ARM_IN_POS, GRIP_CMD, and OBJ_HELD handshake coordinates the operating sequence. |
+| PR-01 Pick-and-place sequence | The ARM_IN_POS, GRIP_CMD, and OBJ_HELD handshake coordinates the operating sequence, as verified in the Team System Verification. |
 | PR-02 / PR-04 Repeatable, stable motion | PWM control and programmed movement times support repeatable arm movement. |
 | PR-03 / PR-08 Gripper control | FSR 402 feedback, ADC averaging, and grip detection thresholds support force-based servo control. |
 | PR-07 / PR-16 Programmable movement | Adjustable speed commands, programmed movement times, servo pulse widths, and force thresholds support programmable operation. |
-| PR-12 Stop robotic motion | The User board has verified emergency-stop detection, SAFE_OK and RUN_REQ shutdown, and restart prevention. Integrated actuator stopping remains to be verified. |
+| PR-12 Stop robotic motion | The User board has verified emergency-stop detection, SAFE_OK and RUN_REQ shutdown, and restart prevention. Integrated actuator stopping was verified: the arm motor stops and the gripper holds. |
 | PR-15 Beginner accessibility | Physical Start/Pause controls, speed adjustment, status LEDs, and organized firmware support accessible operation. |
 | PR-18 Troubleshooting | UART diagnostics, debug LEDs, accessible connectors, and subsystem signal testing support troubleshooting. |
 
@@ -577,7 +585,7 @@ Full product compliance requiresintegrated robotic arm testing.
 - J2 ground continuity verification.
 - Timer1 servo pulse generation code configuration.
 
-The Gripper subsystem has successfully passed independent sensor and team interface bench testing. The complete robotic arm operating sequence remains pending integration and verification.
+The Gripper subsystem has successfully passed independent sensor and team interface bench testing. The complete operating sequence was then verified with all three boards in the Team System Verification.
 
 
 ### Completed User Controls & Safety Firmware and Testing
@@ -610,17 +618,14 @@ The original buzzer circuit passed
 functional testing before accidental
 physical damage to the JP1 connector.
 
-### Remaining System-Level Verification
+### System-Level Verification (Team System Verification)
 
-- Electrical compatibility between subsystems.
-- Complete shared wiring harness operation.
-- Integrated actuator stopping behavior.
-- Complete pick-and-place sequence.
-- Fault recovery across all three subsystems.
-- Quantitative system performance measurements.
-
-The completed subsystem tests provide
-the foundation for final system integration.
+- Electrical compatibility between subsystems: resolved with a 1.3 kΩ series resistor on OBJ_HELD.
+- Shared eight-wire bus operation: verified (breadboard bus).
+- Integrated actuator stopping behavior: verified.
+- Complete pick-and-place handshake: verified with the three boards on the bench.
+- Stop and deliberate restart across all three subsystems: verified.
+- Quantitative system performance measurements: not done, because no assembled arm structure was built. These are planned for [Version 2.0](11-Version-2.md).
 
 ### User Controls & Safety Design Resources
 

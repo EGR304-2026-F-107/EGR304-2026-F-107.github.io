@@ -25,10 +25,7 @@ The final Revision B firmware transmits three operating signals and receives fou
 
 Digital and analog signal transmission and reception have been successfully demonstrated.
 
-The implemented User board communication interface is documented separately from the proposed complete three-board
-communication sequence.
-
-Full system integration and electrical compatibility require separate verification.
+The User board interface was first verified on its own, and then with the other two boards in the Team System Verification.
 
 
 ## Signal Definitions
@@ -57,18 +54,27 @@ The Arm board has 10 kΩ pull-downs on SAFE_OK, RUN_REQ and OBJ_HELD, so a disco
 
 The final User Controls limits the maximum 8-bit DAC code to 163.
 
-With a nominal 5 V DAC reference, the calculated maximum output is:
+The DAC uses the PIC's supply (VDD) as its reference. The firmware constant `DAC_REF_MV = 5000` assumed a 5 V reference, which gives:
 
 $$
 V_{DAC,max}=\frac{163}{256}(5)
 =3.184\text{ V}
 $$
 
+The User board's Curiosity Nano is powered from USB at its default 3.3 V, so the actual maximum is lower:
+
+$$
+V_{DAC,max}=\frac{163}{256}(3.3)
+\approx 2.10\text{ V}
+$$
+
+This stays inside the 0–3.3 V range of the link. On the Arm board it gives a speed range of about 35–76 % PWM duty. Setting `DAC_REF_MV` to 3300 would raise the maximum to about 3.2 V and use the full speed range.
+
 The speed command remains adjustable during safe ready, running, and paused conditions.
 
 During an emergency-stop condition or ADC fault, the firmware forces the DAC output to zero.
 
-The actual output voltage and electrical compatibility must be verified under the intended load.
+The Arm board's SPEED_SET input is a 1 kΩ / 0.1 µF RC filter into a high-impedance ADC pin, so the DAC output is only lightly loaded.
 
 ### Electrical Rules
 
