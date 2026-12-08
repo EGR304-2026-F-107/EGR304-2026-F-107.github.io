@@ -792,6 +792,15 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#7-user-controls-safety-hardware-improvements" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. User Controls &amp; Safety Hardware Improvements
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -981,6 +990,15 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#7-user-controls-safety-hardware-improvements" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. User Controls &amp; Safety Hardware Improvements
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1099,6 +1117,29 @@
 <li>Every board gets the same <strong>link test mode</strong>, which drives its outputs and shows its inputs on LEDs. The whole harness can then be checked in one minute before a demo.</li>
 </ul>
 <p><strong>Requirements:</strong> PR-15, PR-16, PR-18.</p>
+<h3 id="7-user-controls-safety-hardware-improvements">7. User Controls &amp; Safety Hardware Improvements</h3>
+<p><strong>Version 1:</strong></p>
+<ul>
+<li>ULN2003A single-ended buzzer driver.</li>
+<li>Removable JP1 jumper header.</li>
+<li>Accidental physical damage to the JP1 connector.</li>
+<li>No dedicated regulator preload resistor.</li>
+</ul>
+<p><strong>Version 2.0:</strong></p>
+<ul>
+<li>Replace the ULN2003A buzzer driver
+  with a DRV8838 H-bridge.</li>
+<li>Use differential buzzer excitation.</li>
+<li>Replace JP1 with a bridged solder jumper.</li>
+<li>Add an 820-ohm regulator preload resistor.</li>
+<li>Improve connector protection.</li>
+<li>Evaluate independent hardware shutdown.</li>
+</ul>
+<p>These changes are proposed schematic-level
+improvements and have not been manufactured
+or physically verified.</p>
+<p><a href="https://idtrfmnhcw.github.io/idtrfmnhcw_EGR304_F26.github.io/09-Hardware-V2/">User Controls &amp; Safety Hardware V2.0</a></p>
+<p><strong>Requirements:</strong> PR-12, PR-14, PR-18.</p>
 <h2 id="priorities">Priorities</h2>
 <table>
 <thead>
