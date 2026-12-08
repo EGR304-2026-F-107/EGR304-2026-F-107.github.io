@@ -1157,9 +1157,7 @@
 <p>The User Controls &amp; Safety subsystem has successfully completed individual functional verification of its J2 communication interface.</p>
 <p>The final Revision B firmware transmits three operating signals and receives four feedback signals.</p>
 <p>Digital and analog signal transmission and reception have been successfully demonstrated.</p>
-<p>The implemented User board communication interface is documented separately from the proposed complete three-board
-communication sequence.</p>
-<p>Full system integration and electrical compatibility require separate verification.</p>
+<p>The User board interface was first verified on its own, and then with the other two boards in the Team System Verification.</p>
 <h2 id="signal-definitions">Signal Definitions</h2>
 <p>Each team interface signal has one designated driver and one or more receivers.</p>
 <table>
@@ -1254,14 +1252,20 @@ communication sequence.</p>
 <p>The Gripper firmware reads all five incoming digital and analog control signals and updates OBJ_HELD using the force sensor measurements.</p>
 <p>The Arm board has 10 kΩ pull-downs on SAFE_OK, RUN_REQ and OBJ_HELD, so a disconnected wire reads 0, which it treats as stop.</p>
 <p>The final User Controls limits the maximum 8-bit DAC code to 163.</p>
-<p>With a nominal 5 V DAC reference, the calculated maximum output is:</p>
+<p>The DAC uses the PIC's supply (VDD) as its reference. The firmware constant <code>DAC_REF_MV = 5000</code> assumed a 5 V reference, which gives:</p>
 <div class="arithmatex">\[
 V_{DAC,max}=\frac{163}{256}(5)
 =3.184\text{ V}
 \]</div>
+<p>The User board's Curiosity Nano is powered from USB at its default 3.3 V, so the actual maximum is lower:</p>
+<div class="arithmatex">\[
+V_{DAC,max}=\frac{163}{256}(3.3)
+\approx 2.10\text{ V}
+\]</div>
+<p>This stays inside the 0–3.3 V range of the link. On the Arm board it gives a speed range of about 35–76 % PWM duty. Setting <code>DAC_REF_MV</code> to 3300 would raise the maximum to about 3.2 V and use the full speed range.</p>
 <p>The speed command remains adjustable during safe ready, running, and paused conditions.</p>
 <p>During an emergency-stop condition or ADC fault, the firmware forces the DAC output to zero.</p>
-<p>The actual output voltage and electrical compatibility must be verified under the intended load.</p>
+<p>The Arm board's SPEED_SET input is a 1 kΩ / 0.1 µF RC filter into a high-impedance ADC pin, so the DAC output is only lightly loaded.</p>
 <h3 id="electrical-rules">Electrical Rules</h3>
 <ul>
 <li>Each team interface signal must have only one designated output driver.</li>
