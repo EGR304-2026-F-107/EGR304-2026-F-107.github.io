@@ -1572,7 +1572,8 @@
 <h3 id="independent-power-supplies">Independent Power Supplies</h3>
 <p>Each subsystem has its own power circuitry to support independent operation and testing.</p>
 <p>The Gripper PCB uses an external 9 V DC supply and an L7805 regulator to provide a regulated 5 V supply. The Arm board uses its own 9 V supply for the motor and USB for the PIC, and the User board uses USB and its own 9 V supply. All subsystems share a common ground through pin 8 of the team interface.</p>
-<p>Because the Gripper PIC runs at 5 V, OBJ_HELD passes through a 1.3 kΩ series resistor before reaching the 3.3 V boards.</p>
+<p>Because the Gripper PIC runs at 5 V, OBJ_HELD passes through a 1.3 kΩ (¼ W) series resistor before reaching the 3.3 V boards.</p>
+<p>In the block diagram, power is shown by supply voltage. Each board's regulators are drawn at the top, and a dashed box groups the PIC and every part that needs the same voltage; an arrow from each regulator shows which box it supplies. The Arm and User PICs get 3.3 V from the MIC5353 regulator on the Curiosity Nano, which runs from USB 5 V. On the Arm board the LM317T supplies the 6 V motor rail (FAN8100N PVCC and the gearmotor) and the L7805 supplies the FAN8100N's 5 V logic input. On the User board the L7805CV supplies the 5 V buzzer. The whole Gripper board runs from its L7805 5 V rail.</p>
 <h3 id="grip-force-signal-conditioning">Grip Force Signal Conditioning</h3>
 <p>The FSR 402 measures pressure applied to the gripper. The MCP6004 conditions the sensor signal before it is read by the PIC ADC.</p>
 <p>A resistive voltage divider scales the conditioned signal to approximately 0–3.2 V for the GRIP_FORCE output. This replaces the originally proposed DAC-based output.</p>
